@@ -8,6 +8,27 @@
     <img alt="Nx" src="https://img.shields.io/badge/monorepo-Nx-143055?style=for-the-badge&logo=nx&logoColor=white">
     <img alt="License" src="https://img.shields.io/badge/license-MIT-64748b?style=for-the-badge">
   </p>
+  <p>
+    <a href="https://alexto.github.io/agentic-sdlc/"><img alt="Read the full documentation" src="https://img.shields.io/badge/%F0%9F%93%9A_Read_the_full_documentation-alexto.github.io%2Fagentic--sdlc-f59e0b?style=for-the-badge"></a>
+  </p>
+  <p>
+    <a href="https://alexto.github.io/agentic-sdlc/"><b>Documentation</b></a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/en/setup/before-you-start/"><b>Set it up</b></a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/en/guides/case-study/"><b>Case study</b></a> ·
+    <a href="https://github.com/AlexTo/discava"><b>Discava</b></a>
+  </p>
+  <p>
+    🌐 Read it in your language:
+    <a href="https://alexto.github.io/agentic-sdlc/en/">English</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/jp/">日本語</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/ko/">한국어</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/es/">Español</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/pt/">Português</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/fr/">Français</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/it/">Italiano</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/zh/">中文</a> ·
+    <a href="https://alexto.github.io/agentic-sdlc/vi/">Tiếng Việt</a>
+  </p>
 </div>
 
 ---
@@ -18,9 +39,9 @@ opinionated GitHub Actions automation, with a working example you can run. It is
 used in practice to build [Discava](https://github.com/AlexTo/discava), a serverless learning
 management system on AWS.
 
-In the eight days after the workflow went live on Discava on 14 November 2026, twenty-six feature specs
-were written this way and 175 agent pull requests were merged to implement them, each one written,
-fixed and reviewed by agents. Over the same period, 269 commits landed on main. All of this with a
+In the eleven days after the workflow went live on Discava on 14 November 2026, thirty-one feature specs
+were written this way and 271 agent pull requests were merged to implement them, each one written,
+fixed and reviewed by agents. Over the same period, 398 commits landed on main. All of this with a
 single maintainer, a dad with a full-time job who works on Discava casually in his spare time. 😅
 
 ## 🐌 The problem: the prompt-wait-fix loop
@@ -199,6 +220,7 @@ the complete pipeline, so you can see the workflow end to end rather than read a
 | The rules behind the automation (unit-tested) | `packages/tooling/agent/src/` |
 | Commit hooks (Conventional Commits, secrets, Biome) | `.husky/`, `commitlint.config.js`, `lint-staged.config.js` |
 | GitHub settings a fork doesn't copy | `scripts/setup-repository.sh` |
+| Agent Canvas started as the agents' GitHub App, its token kept fresh | `scripts/start-agent-canvas.mjs` (`pnpm agent-canvas`) |
 | Example app | `packages/notes-*`, `packages/e2e` |
 
 ## 📚 Learn more

@@ -1,32 +1,61 @@
 ---
 title: 2. Configure the repository
-description: Run one script for the settings a fork doesn't copy, then accept the agents' invitation.
+description: Create the GitHub App the agents act as, then run one script for the settings a fork doesn't copy.
 sidebar:
   order: 2
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-**You'll end with:** Issues and Actions on, every label the workflow uses, a `main` branch that
-only takes pull requests with green checks and an approval, comments limited to collaborators, and
-the agents' own account as a collaborator.
-
-A fork copies the code, not the settings. `scripts/setup-repository.sh` sets all of them with the
-`gh` CLI. Each step sets the same state every time, so it is safe to run again.
+**You'll end with:** a GitHub App the agents act as, installed on your fork; Issues and Actions on,
+every label the workflow uses, a `main` branch that only takes pull requests with green checks and
+an approval, and comments limited to collaborators.
 
 <Steps>
 
-1. **Create the agents' account.** The agents work under their own GitHub account, a machine
-   account that nothing else uses. Discava's is `discava-bot`. Create one. Its token is the one
-   you create in [step 3](../openhands/), and its pull requests and comments show under it, so you
-   approve them like anyone else's.
+1. **Create the agents' GitHub App.** The agents act as an app that nothing else uses, so their
+   pull requests and comments show under it, and you approve them like anyone else's. Discava's is
+   `alex-coding-agent`.
 
-2. **Run the script** from your clone, signed in to `gh` as the fork's owner, with the agents'
-   account:
+   Open
+   [**New GitHub App**, filled in](https://github.com/settings/apps/new?url=https%3A%2F%2Fgithub.com%2FAlexTo%2Fagentic-sdlc&public=false&contents=write&issues=write&pull_requests=write&workflows=write&checks=read&statuses=read&actions=read).
+   The link fills in the form, so you only:
+
+   - Type a **name**. App names are unique across GitHub, so try `<you>-coding-agent`.
+   - Check that **Webhook → Active** is unticked. Agent Canvas polls, so nothing needs to reach
+     your machine.
+   - Click **Create GitHub App**.
+
+   The permissions the link selects, under **Repository permissions**, if you want to check them:
+
+   | Permission | Access | Why |
+   | --- | --- | --- |
+   | Contents | Read and write | Clone and push the agents' branches |
+   | Issues | Read and write | Read issues, comment, label |
+   | Pull requests | Read and write | Open, review and comment on pull requests |
+   | Workflows | Read and write | Without it, GitHub refuses a whole push that touches `.github/workflows/`, which a merge of `main` can do. The agents never edit workflows |
+   | Checks, Commit statuses, Actions | Read-only | The Reviewer waits for checks to finish before it reviews |
+   | Metadata | Read-only | Required by GitHub |
+
+2. **Get the app's key and install it.** On the page GitHub shows you next, the app's settings:
+
+   - Note the **App ID**, a number near the top.
+   - Under **Private keys**, click **Generate a private key**. Your browser downloads a `.pem`
+     file. It is the one long-lived secret: the agents only ever see hour-long tokens made from it.
+   - In the sidebar, click **Install App**, then **Install**, choose **Only select repositories**,
+     and pick your fork.
+
+   You need the App ID and the `.pem` file in [step 3](../openhands/).
+
+3. **Run the setup script** from your clone, signed in to `gh` as the fork's owner, with the app's
+   name as it appears in its address, `github.com/apps/<app-name>`:
 
    ```bash
-   ./scripts/setup-repository.sh <you>/agentic-sdlc <agents-account>
+   ./scripts/setup-repository.sh <you>/agentic-sdlc <app-name>
    ```
+
+   A fork copies the code, not the settings. The script sets them with the `gh` CLI, and sets the
+   same state every time, so it is safe to run again.
 
    Add `--dry-run` first if you want to see each `gh` command before it runs. The script:
 
@@ -35,21 +64,27 @@ A fork copies the code, not the settings. `scripts/setup-repository.sh` sets all
    | Issues and Actions on | GitHub turns both off in a fork, and the workflow runs on issues |
    | 20 labels | Every label in [Reference: labels](../../reference/labels/) |
    | Branch protection on `main` | A pull request, one approval, stale approvals dismissed, and seven required checks: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
-   | Actions may open pull requests | Archive Specs opens the pull request that moves a finished spec to `specs/_archive/` |
+   | Workflow tokens read-only, and Actions may not open or approve pull requests | A workflow that could open a pull request could also approve one. Archive Specs pushes the branch that moves a finished spec to `specs/_archive/` and warns with a link that opens its pull request, filled in, for you to submit |
    | Interactions limited to collaborators, for six months | A fork of a public repository is public, and the agents read every comment on what they work on while holding a token that can push |
    | GitHub Pages from Actions | CI's **Deploy Docs** job publishes this site |
-   | The agents' account invited with write access | So the agents can push branches and open pull requests |
+   | The repository variable `AGENT_APP_LOGIN`, set to the app's bot login, `<app-name>[bot]` | GitHub gives an app's reviews no association with the repository, so the glue sends the agent back on a Reviewer verdict only from people with write access and from the app this names |
 
    The protection leaves bypass allowed, so you, as the owner, can merge a pull request you
    opened yourself, such as a spec PR, which GitHub won't let you approve.
-
-3. **Accept the invitation** while signed in as the agents' account.
 
 4. **Check Actions is on.** If your fork's **Actions** tab still shows **I understand my
    workflows, go ahead and enable them**, click it. GitHub sometimes asks for that click even
    after the API has turned Actions on.
 
 </Steps>
+
+<Aside type="tip" title="Why an app, and not a second account">
+Discava's agents first worked as `discava-bot`, a machine account with a personal access token.
+In November 2026 GitHub flagged it, which hid all 210 of its issues and pull requests from
+everyone. An app's tokens expire after an hour and reach only the repositories it is installed
+on. A second account with a classic token (the `repo` and `workflow` scopes) still works: name
+that account to the script instead, and it is invited as a collaborator.
+</Aside>
 
 <Aside type="caution">
 The interaction limit expires six months after you set it, and nothing warns you. Note the date,
@@ -67,7 +102,7 @@ posted as `failure`, and requiring it would block every PR.
 
 The fork's **Issues → Labels** page lists the 20 labels, **Settings → Branches** shows the rule on
 `main` with seven required checks, and **Settings → Moderation options → Interaction limits** shows
-the collaborators-only limit with its end date. **Settings → Collaborators** lists the agents'
-account with the **Write** role.
+the collaborators-only limit with its end date. **Settings → Secrets and variables → Actions →
+Variables** shows `AGENT_APP_LOGIN`, and **Settings → GitHub Apps** lists your app.
 
 Next: [3. Install OpenHands](../openhands/).
