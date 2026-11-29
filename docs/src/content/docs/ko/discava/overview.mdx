@@ -17,15 +17,16 @@ CDK로 배포됩니다. 누구도 전부를 머릿속에 담아 둘 수 없을 �
 | 도구 | 버전 | 역할 |
 | --- | --- | --- |
 | Speckit (`specify-cli`) | 1.3.2 | spec, plan, 작업 생성, `git` extension 포함 |
-| OpenHands Agent Canvas | 1.41.0 | 에이전트 런타임과 세 automation, Linux 머신 한 대의 사용자 서비스로 실행 |
+| OpenHands Agent Canvas | 1.45.0 | 에이전트 런타임과 세 automation, Linux 머신 한 대의 사용자 서비스로 실행 |
+| GitHub App `alex-coding-agent` | | 에이전트가 GitHub에서 동작하는 주체, 토큰은 한 시간 동안 유효 |
 | `github-issue-to-pr` automation | 1.2.4 | 개발자: label이 붙은 issue를 구현하고, 실패한 PR을 수정 |
-| `github-pr-reviewer` automation | 1.11.2 | 리뷰어: 검사가 끝난 PR을 리뷰 |
+| `github-pr-reviewer` automation | 1.11.2, 패치함 | 리뷰어: 검사가 끝난 PR을 리뷰 |
 | `github-issue-tester` automation | 직접 작성 | 테스터: merge된 PR을 배포된 development stage에서 테스트 |
 | 개발자 에이전트 | ACP를 통한 Claude Code, Sonnet | `developer` agent profile |
 | 리뷰어 에이전트 | ACP를 통한 Claude Code, Opus | `reviewer` agent profile |
 | 테스터 에이전트 | ACP를 통한 Claude Code, Opus | `tester` agent profile |
 | Nx + pnpm | Nx 23 | 모노레포, CI에서 `nx affected` |
-| Playwright | | 로컬 스택을 대상으로 한 E2E 테스트, CI에서 샤드 여섯 개. 테스터 에이전트도 이것으로 배포된 포털을 조작합니다 |
+| Playwright | | 로컬 스택을 대상으로 한 E2E 테스트, CI에서 샤드 열두 개. 테스터 에이전트도 이것으로 배포된 포털을 조작합니다 |
 | Trivy, git-secrets, commitlint | | 보안 스캔, pre-commit secret 검사, 커밋 메시지 형식 |
 
 ## 빈틈과 파일
@@ -53,7 +54,8 @@ glue는 `packages/tooling/agent/`(`@discava/tooling-agent`)에 있습니다. 이
 | --- | --- |
 | 모든 plan이 검사하는 프로젝트 규칙 | `.specify/memory/constitution.md` (버전 1.2.1) |
 | 명령, 아키텍처, 관례 | `AGENTS.md` |
-| PR 프로세스, 로컬 스택, 테스트 | `CONTRIBUTING.md` |
+| PR 프로세스, 로컬 스택, 테스트 | `DEVELOPMENT.md` |
+| 외부 issue나 pull request는 받지 않음. 아이디어와 버그 보고는 Discussions로 | `CONTRIBUTING.md` |
 | 모든 구현 issue에 담기는 지시 사항 | `.github/ISSUE_TEMPLATE/implement-phase.md` |
 | 테스트 issue를 직접 열 때의 양식 | `.github/ISSUE_TEMPLATE/test-deployed-pr.md` |
 | 각 에이전트 역할의 상시 프롬프트 | 저장소 밖, OpenHands에 있습니다. [에이전트 프롬프트](../agent-prompts/) 참고 |
@@ -61,12 +63,12 @@ glue는 `packages/tooling/agent/`(`@discava/tooling-agent`)에 있습니다. 이
 
 ## 숫자로 보기
 
-워크플로가 가동된 11월 14일부터 2026년 11월 22일까지:
+워크플로가 가동된 11월 14일부터 2026년 11월 25일까지:
 
-- Speckit으로 작성한 기능 spec 26개, `specs/` 아래에 있습니다.
-- 5분마다 한 번씩, 5,300번의 automation 스윕: issue-to-PR 폴링 2,409번, 리뷰 폴링 2,147번, 테스트 폴링
-  744번. 그중 372번이 일을 찾아 에이전트를 시작했습니다.
-- merge된 에이전트 PR 175개. 71개는 자동 수정이 필요 없었고, 56개는 한 라운드가 필요했으며, 하나는 루프를
+- Speckit으로 작성한 기능 spec 31개, `specs/` 아래에 있습니다.
+- 처음에는 5분마다, 11월 22일부터는 2분마다 한 번씩, 12,434번의 automation 스윕: issue-to-PR 폴링 4,787번,
+  리뷰 폴링 4,525번, 테스트 폴링 3,122번. 그중 630번이 일을 찾아 에이전트를 시작했습니다.
+- merge된 에이전트 PR 271개. 96개는 자동 수정이 필요 없었고, 85개는 한 라운드가 필요했으며, 두 개는 루프를
   소진했습니다.
 
 다음: [constitution과 가이드](../constitution-and-guidance/).
