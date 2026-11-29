@@ -1,80 +1,94 @@
 ---
 title: 3. Install OpenHands
-description: Install Agent Canvas with npm, run it, add the GitHub token and create the Developer and Reviewer agent profiles.
+description: Install Agent Canvas, start it as your GitHub App with one command, and create the Developer and Reviewer agent profiles.
 sidebar:
   order: 3
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-**You'll end with:** OpenHands Agent Canvas running on your machine, a GitHub token stored as a
-secret, and two agent profiles: `developer` for the Developer agent and `reviewer` for the Reviewer
-agent.
+**You'll end with:** OpenHands Agent Canvas running on your machine as your GitHub App, and two
+agent profiles: `developer` for the Developer agent and `reviewer` for the Reviewer agent.
 
 <Steps>
 
-1. **Install and start Agent Canvas.** Discava runs version 1.41.0:
+1. **Install Agent Canvas.** Discava runs version 1.45.0:
 
    ```bash
    npm install -g @openhands/agent-canvas
-   agent-canvas
    ```
 
-   Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Keep it running: the automations only poll
-   while Agent Canvas is up.
+2. **Start it as your app**, from your clone:
 
-2. **Create a GitHub token** while signed in as the agents' account from
-   [step 2](../github-repository/): a classic personal access token with the `repo` and `workflow`
-   scopes. A fine-grained token only reaches repositories its own account or organization owns, so
-   it can't reach your fork.
+   ```bash
+   pnpm agent-canvas
+   ```
 
-   The agent never edits workflows, but GitHub rejects a whole push from a token without the
-   `workflow` scope whenever the branch touches `.github/workflows/`, for example through a merge of
-   `main`.
+   The first time, it asks for the **App ID** and the path to the **`.pem` file** from
+   [step 2](../github-repository/), and keeps both in `~/.config/agent-app/`, readable only by
+   you. Then, every time, it:
 
-3. **Store the token as a secret** named `GITHUB_PERSONAL_ACCESS_TOKEN` in Agent Canvas, under
-   **Settings → Secrets**.
+   - starts Agent Canvas with the app as the author of the agents' commits, so GitHub shows them
+     under the app;
+   - makes one of the app's tokens, which last an hour, and stores it in Agent Canvas as the
+     secret `GITHUB_PERSONAL_ACCESS_TOKEN`, the one the automations read. Despite the name, any
+     GitHub token works there;
+   - replaces the token every 45 minutes for as long as it runs.
 
-4. **Choose the agent.** Discava runs Claude Code over ACP (the Agent Client Protocol), so the
-   coding agent you already use does the work. In the agent settings, set:
+   Wait for the line `Token stored in the GITHUB_PERSONAL_ACCESS_TOKEN secret`, then open
+   [http://127.0.0.1:8000](http://127.0.0.1:8000). If Agent Canvas asks which agent to use,
+   choose Claude Code: it finds the login you already have, so leave any API key fields blank.
 
-   | Setting | Value |
-   | --- | --- |
-   | Agent | ACP, server `claude-code` |
-   | Confirmation mode | off (nobody is there to confirm) |
-   | Max iterations | 500 (room for a whole phase) |
+   Keep the terminal open, and always start Agent Canvas this way: the automations only poll
+   while it is up, and the token only stays fresh while this command runs.
 
-   The coding agent must be installed and signed in on this machine, as the same user.
+3. **Create two agent profiles**, one per agent role. In Agent Canvas, open **Settings → Agent**
+   and click **Add agent profile**, twice:
 
-5. **Create two agent profiles**, one per agent role:
-
-   | Profile | Role | Agent | Model |
+   | Name | Agent type | Agent | Model |
    | --- | --- | --- | --- |
-   | `developer` | Developer | ACP, `claude-code` | `sonnet` |
-   | `reviewer` | Reviewer | ACP, `claude-code` | `opus` |
+   | `developer` | ACP (external subprocess) | `claude-code` | `sonnet` |
+   | `reviewer` | ACP (external subprocess) | `claude-code` | `opus` |
 
-   Any agent and model works. Keep the Reviewer at least as strong as the Developer: it is the
-   last check before you.
+   ACP is the Agent Client Protocol: the coding agent you already use does the work, signed in
+   as you on this machine. Any agent and model works. Keep the Reviewer at least as strong as the
+   Developer: it is the last check before you.
 
-   Discava has a third profile, `tester`, for the Tester agent. It tests merged changes on a
-   deployed stage, which the notes app doesn't have, so you don't need it here.
+   Leave everything else as it is. Agent Canvas already runs unattended (no confirmation
+   prompts), with room for a whole phase in one conversation (500 iterations).
 
 </Steps>
 
 ## Check it worked
 
-In Agent Canvas, start a conversation with the `developer` profile and give it the
-`GITHUB_PERSONAL_ACCESS_TOKEN` secret. Ask it:
+In Agent Canvas, **Settings → Secrets** lists `GITHUB_PERSONAL_ACCESS_TOKEN`. Start a conversation
+with the `developer` profile and ask it:
 
 ```text
-Run gh auth status using the GITHUB_PERSONAL_ACCESS_TOKEN secret, and list the open issues in <you>/agentic-sdlc.
+Using the GITHUB_PERSONAL_ACCESS_TOKEN secret, run gh api graphql -f query='{ viewer { login } }', and list the open issues in <you>/agentic-sdlc.
 ```
 
-It reports the agents' account, and an empty issue list.
+It reports `<app-name>[bot]`, and an empty issue list.
+
+<Aside type="caution" title="Keep your own GitHub login away from the agents">
+Don't add a GitHub token under Agent Canvas's **Integrations**, and delete any GitHub server
+listed under **MCP Servers**: either one holds a fixed token, usually yours, and an agent using it
+acts as you instead of the app.
+</Aside>
 
 <Aside type="caution">
 The agent runs commands on this machine as your user. Don't keep cloud credentials in its
 environment, and use a separate machine or VM once you go beyond trying it out.
 </Aside>
+
+<Aside type="tip" title="Running Agent Canvas as a service">
+Once Agent Canvas runs as a service instead of in a terminal, have a timer run
+`pnpm agent-canvas --once` every 45 minutes: it makes one token, stores it and exits. Discava
+does this on Linux with systemd: see
+[Discava's OpenHands setup](../../discava/openhands-setup/#the-github-app).
+</Aside>
+
+Discava has a third profile, `tester`, for the Tester agent. It tests merged changes on a deployed
+stage, which the notes app doesn't have, so you don't need it here.
 
 Next: [4. Create the two automations](../automations/).
