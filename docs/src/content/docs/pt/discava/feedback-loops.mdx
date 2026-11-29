@@ -15,7 +15,7 @@ com o qual o worker do OpenHands já age: um commit status chamado `software-fac
 ## Agent CI Status
 
 O `.github/workflows/agent-ci.yml` roda em `workflow_run`, quando o **PR Checks** termina com
-`failure` ou `timed_out` para um pull request em uma branch `openhands/issue-`. Ele faz checkout da
+`failure` ou `timed_out` para um pull request em uma branch `openhands/`. Ele faz checkout da
 branch padrão e roda `agent-ci-status`. Os passos que os dois workflows compartilham ficam em um
 workflow reutilizável, `agent-status.yml`. Cada chamador mantém seu próprio gatilho, condição, grupo de concorrência e
 permissões.
@@ -25,8 +25,10 @@ mesmo que o PR Checks tenha rodado no código do PR com um token só de leitura.
 
 O script (`src/agent-ci/`):
 
-1. Verifica o nome da branch contra `^openhands/issue-\d+$` **antes** de usá-lo em qualquer requisição. Ele
-   vem do autor do PR.
+1. Verifica o nome da branch contra `^openhands/[A-Za-z0-9][A-Za-z0-9._-]*$` **antes** de usá-lo em
+   qualquer requisição. Ele vem do autor do PR. Até 22 de novembro, ele só reconhecia
+   `openhands/issue-<n>`, então um PR de correção que o Testador abria em `openhands/test-fix-<n>` não
+   mostrava nenhum sinal dos checks que falhavam.
 2. Encontra o PR aberto, seus labels e o head atual, e os status no commit da execução.
 3. Lista os jobs que falharam, como `E2E tests (3/4)` e `Checks (lint)`.
 4. Chama `planCi()`, que retorna `ignore`, `send-back` ou `give-up`.
@@ -51,7 +53,7 @@ O `planReview()` adiciona três verificações próprias antes de mandar o agent
 
 | Verificação | Por quê |
 | --- | --- |
-| A associação do autor é `OWNER`, `MEMBER` ou `COLLABORATOR` | Só alguém com acesso de escrita pode dispará-lo |
+| A associação do autor é `OWNER`, `MEMBER` ou `COLLABORATOR`, ou o autor é o app nomeado em `AGENT_APP_LOGIN` | Só alguém com acesso de escrita, ou o próprio GitHub App dos agents, pode dispará-lo. O GitHub dá a um app a associação `NONE`, então a variável o nomeia, e só conta um login que termina em `[bot]` |
 | O corpo tem `<!-- openhands-review-run: … -->` | É o review do agent Revisor, não uma pessoa citando-o |
 | O corpo tem uma linha que é exatamente `🔄 CHANGES REQUESTED` | O veredito, não uma menção a ele |
 

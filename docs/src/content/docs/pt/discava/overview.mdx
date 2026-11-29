@@ -18,15 +18,16 @@ Esta seção descreve o que o Discava usa, em novembro de 2026, com os arquivos 
 | Ferramenta | Versão | Papel |
 | --- | --- | --- |
 | Speckit (`specify-cli`) | 1.3.2 | Geração de spec, plano e tarefas, com a extensão `git` |
-| OpenHands Agent Canvas | 1.41.0 | Runtime do agent e as três automations, como um serviço de usuário em uma máquina Linux |
+| OpenHands Agent Canvas | 1.45.0 | Runtime do agent e as três automations, como um serviço de usuário em uma máquina Linux |
+| GitHub App `alex-coding-agent` | | A identidade com que os agents agem no GitHub, com tokens que duram uma hora |
 | Automation `github-issue-to-pr` | 1.2.4 | Desenvolvedor: implementa issues com label, revisa PRs com falha |
-| Automation `github-pr-reviewer` | 1.11.2 | Revisor: faz o review de PRs quando os checks terminam |
+| Automation `github-pr-reviewer` | 1.11.2, com patch | Revisor: faz o review de PRs quando os checks terminam |
 | Automation `github-issue-tester` | escrita à mão | Testador: testa PRs mergeados no stage de desenvolvimento com deploy |
 | Agent Desenvolvedor | Claude Code via ACP, Sonnet | Agent profile `developer` |
 | Agent Revisor | Claude Code via ACP, Opus | Agent profile `reviewer` |
 | Agent Testador | Claude Code via ACP, Opus | Agent profile `tester` |
 | Nx + pnpm | Nx 23 | Monorepo, `nx affected` no CI |
-| Playwright | | Testes E2E contra a stack local, seis shards no CI. O agent Testador também controla com ele os portais com deploy |
+| Playwright | | Testes E2E contra a stack local, doze shards no CI. O agent Testador também controla com ele os portais com deploy |
 | Trivy, git-secrets, commitlint | | Varredura de segurança, verificação de segredos no pre-commit, formato da mensagem de commit |
 
 ## Da lacuna ao arquivo
@@ -54,7 +55,8 @@ E o texto que todo agent lê:
 | --- | --- |
 | Regras do projeto, verificadas por todo plano | `.specify/memory/constitution.md` (versão 1.2.1) |
 | Comandos, arquitetura, convenções | `AGENTS.md` |
-| Processo de PR, stack local, testes | `CONTRIBUTING.md` |
+| Processo de PR, stack local, testes | `DEVELOPMENT.md` |
+| Nenhuma issue ou pull request de fora; ideias e relatos de bugs vão para o Discussions | `CONTRIBUTING.md` |
 | Instruções em toda issue de implementação | `.github/ISSUE_TEMPLATE/implement-phase.md` |
 | A forma à mão de uma issue de teste | `.github/ISSUE_TEMPLATE/test-deployed-pr.md` |
 | O prompt fixo de cada papel de agent | No OpenHands, fora do repositório. Veja [Os prompts dos agents](../agent-prompts/) |
@@ -62,11 +64,12 @@ E o texto que todo agent lê:
 
 ## Em números
 
-De 14 de novembro, quando o workflow entrou no ar, até 22 de novembro de 2026:
+De 14 de novembro, quando o workflow entrou no ar, até 25 de novembro de 2026:
 
-- 26 specs de features escritas com o Speckit, em `specs/`.
-- 5.300 varreduras de automação, uma a cada cinco minutos: 2.409 polls de issue-to-PR, 2.147 polls de review
-  e 744 polls de teste. 372 delas encontraram trabalho e iniciaram um agent.
-- 175 PRs de agent mergeados. 71 não precisaram de correção automática, 56 precisaram de uma rodada, um esgotou um loop.
+- 31 specs de features escritas com o Speckit, em `specs/`.
+- 12.434 varreduras de automação, a cada cinco minutos no início e a cada dois desde 22 de novembro: 4.787
+  polls de issue-to-PR, 4.525 polls de review e 3.122 polls de teste. 630 delas encontraram trabalho e
+  iniciaram um agent.
+- 271 PRs de agent mergeados. 96 não precisaram de correção automática, 85 precisaram de uma rodada, dois esgotaram um loop.
 
 Próximo: [Constitution e orientação](../constitution-and-guidance/).
