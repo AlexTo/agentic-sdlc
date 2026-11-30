@@ -69,7 +69,7 @@ com checks verdes e uma aprovação, e comentários limitados aos colaboradores.
    | Branch protection na `main` | Um pull request, uma aprovação, aprovações antigas descartadas e sete checks obrigatórios: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
    | Tokens de workflow só de leitura, e as Actions não podem abrir nem aprovar pull requests | Um workflow que pudesse abrir um pull request também poderia aprovar um. O Archive Specs faz push da branch que move uma spec concluída para `specs/_archive/` e avisa com um link que abre o pull request dela, preenchido, para você enviar |
    | Interações limitadas aos colaboradores, por seis meses | Um fork de um repositório público é público, e os agents leem todo comentário naquilo em que trabalham enquanto têm em mãos um token que pode fazer push |
-   | GitHub Pages a partir das Actions | O job **Deploy Docs** do CI publica este site |
+   | GitHub Pages a partir das Actions | O job **Deploy Docs** do CI publica este site, gerado para o próprio endereço do Pages do seu fork |
    | A variável de repositório `AGENT_APP_LOGIN`, com o login de bot do app, `<app-name>[bot]` | O GitHub não dá aos reviews de um app nenhuma associação com o repositório, então a cola só manda o agent de volta por um veredito do Revisor que venha de pessoas com acesso de escrita ou do app que ela nomeia |
 
    A proteção deixa o bypass permitido, então você, como dono, pode fazer merge de um pull request

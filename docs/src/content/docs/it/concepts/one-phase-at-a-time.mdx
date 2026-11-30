@@ -22,7 +22,7 @@ i2: "issue 2\nfase successiva" {shape: page}
 p2: PR 2
 i3: "issue 3\nultima fase" {shape: page}
 p3: PR 3
-done: non si apre nulla
+done: "issue padre chiusa,\no i suoi task (human) elencati"
 
 spec -> i1: merge
 i1 -> p1
@@ -72,7 +72,7 @@ Ogni altro merge viene ignorato, anche uno che modifica `specs/`. Le PR dell'age
 
 | Situazione | Cosa succede |
 | --- | --- |
-| Ogni task degli agenti è spuntato | Non si apre nulla. La funzionalità è finita. Gli eventuali task **(human)** restano al reviewer |
+| Ogni task degli agenti è spuntato | Non si apre nulla. La funzionalità è finita: Agent Issues chiude la sua issue padre o, finché ci sono task **(human)** non spuntati, li elenca su di essa e la chiude quando sono spuntati e il workflow viene lanciato a mano |
 | La PR mergiata non ha spuntato tutti i suoi task | La issue successiva per quel gruppo esiste già, quindi non se ne apre un duplicato. La PR mergiata riceve un commento che elenca gli ID dei task non spuntati |
 | `tasks.md` non è nel formato previsto | L'esecuzione fallisce invece di passare all'agente i task sbagliati. Di solito il check della PR Tasks format lo blocca prima |
 | La PR della spec è stata mergiata senza `spec-ready` | Non si apre nulla. Aggiungi la label alla PR mergiata e la catena parte |

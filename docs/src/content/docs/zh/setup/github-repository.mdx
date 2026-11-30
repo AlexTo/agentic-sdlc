@@ -57,7 +57,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | `main` 上的分支保护 | 需要 pull request、1 个批准、推送新 commit 时撤销过时的批准，以及七项必需检查：`Checks (lint)`、`Checks (test)`、`Checks (build)`、`Tasks format`、`Invariant coverage`、`E2E tests`、`UI Screenshots` |
    | workflow token 只读，且不允许 Actions 开启或批准 pull request | 能开启 pull request 的 workflow 也能批准 pull request。Archive Specs 会推送把已完成的 spec 移到 `specs/_archive/` 的分支，并给出一条警告，附带一个链接，打开后它的 pull request 已填好，由你来提交 |
    | 互动限制为协作者，期限六个月 | 公开仓库的 fork 也是公开的，而智能体会阅读它们处理的内容上的每一条评论，同时持有一个可以推送的 token |
-   | 从 Actions 发布 GitHub Pages | CI 的 **Deploy Docs** job 会发布本站点 |
+   | 从 Actions 发布 GitHub Pages | CI 的 **Deploy Docs** job 会发布本站点，并按你的 fork 自己的 Pages 地址构建 |
    | 仓库变量 `AGENT_APP_LOGIN`，设为 app 的 bot 登录名 `<app-name>[bot]` | GitHub 不会给 app 的评审赋予与仓库的任何关联，所以粘合层只在评审智能体的结论来自有写权限的人或这个变量指定的 app 时，才把智能体送回去修改 |
 
    这个保护规则允许绕过，所以你作为所有者能合并你自己开的 pull request，例如 spec PR，GitHub 不允许你批准这类 PR。

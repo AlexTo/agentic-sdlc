@@ -32,12 +32,19 @@ que funcionan, escritas para la app de notas. Este paso las hace tuyas.
    | Todo se ejecuta con `pnpm dev`, sin cuenta en la nube | II. Everything Runs Locally | Así el CI del PR puede ejecutar la suite e2e y darle al agente feedback real |
    | Los agentes implementan en su propia rama y PR, nunca ejecutan el stack local, y marcan como **(human)** las tareas que lo necesitan | Development Workflow | El agente no tiene Docker. CI ejecuta lo que él no puede |
    | El CI del PR es la puerta. Un agente nunca hace merge, push a `main`, ni edita workflows de CI ni debilita un test | Development Workflow | Lo que mantiene a un agente en su carril |
+   | Un cambio en lo que ve un usuario cumple el archivo de reglas de UI | VI. Repository Conventions | Así los planes y las tareas comprueban cada pantalla cambiada, no solo las que detecta la revisión |
 
 2. **Cambia las rutas de paquete en `tasks-template.md`.** Sus tareas de test nombran los paquetes de
    este repositorio: `packages/notes-table/src/helpers/invariants/` y `@agentic-sdlc/e2e`. Apúntalas a
    los tuyos. Deja el resto de la plantilla como está: las reglas de formato bajo **Read by automation**,
    el marcador **(human)**, los tests obligatorios y la nota contra editar tests existentes son
    aquello de lo que dependen el workflow Agent Issues y el check `Tasks format`.
+
+   La tabla **UI Rules** de la plantilla del plan, la tarea de reglas de UI por historia de la
+   plantilla de tareas y la misma regla en `.claude/skills/speckit-tasks/SKILL.md` apuntan a
+   `packages/notes-website/AGENTS.md`. Apúntalas al archivo de reglas de tu UI, y haz crecer ese
+   archivo una regla cada vez, cada vez que la revisión detecte el mismo error dos veces. Un
+   proyecto sin UI puede quitar las tres.
 
 3. **Conserva la línea de la issue padre** en `spec-template.md`:
 

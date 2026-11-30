@@ -54,7 +54,8 @@ O `packages/databases/core-table/src/helpers/invariants/` contém verificações
 por tema (currículo, atividade dos alunos, mídia, analytics e assim por diante): "um curso tem um instrutor", "a contagem de atividade de um aluno corresponde aos alunos que usaram o
 item", "a ordem entre irmãos é única", e mais de quarenta outras.
 
-Uma fixture do Playwright (`packages/e2e/src/helpers/table-invariants.ts`) as roda **depois de cada teste
+Uma fixture do Playwright (`packages/e2e/src/helpers/table-invariants.ts`, incorporada ao `test` que
+todo cenário pega de `test.ts`) as roda **depois de cada teste
 e2e**. Ela registra as violações que já existiam antes do teste e só falha com as novas,
 para que dados locais antigos não reprovem uma execução. A mensagem nomeia a invariante e o registro problemático. Um
 agent que escreve um contador errado descobre isso no teste que o escreveu, não três features depois.

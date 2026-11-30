@@ -16,6 +16,7 @@ sidebar:
 | `Tasks format` | `validate-tasks`，仅当某个 `tasks.md` 或其读取器发生变化时 | Agent Issues workflow 会误读的 `tasks.md`（缺口 5） |
 | `UI Screenshots` | `ui-screenshots` | 没有新截图的 UI 变更（缺口 6） |
 | `Invariant coverage` | `invariant-coverage`，仅当可能写入核心表的代码发生变化时 | 共享记录有了新的写入者，但不变式没有任何变化。参见[本地栈](../local-stack/#每个测试之后的不变式) |
+| `Phone-width coverage` | `phone-width-coverage`，仅当某个门户的路由、phone-width 场景或这个检查本身发生变化时 | 某个门户路由在 `phone-width.e2e.ts` 中没有步骤，检查的允许列表中也没有给出理由 |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`，分片运行 | 被破坏的用户流程、被破坏的不变式、竞态 |
 | `E2E tests` | 把十二个分片汇总为一个结果 | 无论分片数量多少，都给分支保护一个稳定的名称 |
 | `E2E screenshots` | `screenshots-comment` | 在 PR 上以及 job 摘要中列出图片 |
@@ -72,6 +73,23 @@ Taken by the e2e scenarios on `d28118d`. Download the `e2e-screenshots-*` artifa
 Discava 过去会锁定每个智能体 pull request，现在改为依靠交互限制（参见
 [谁可以评论](../post-merge-verify/#谁可以评论)），所以评论又会发布了。
 
+## CI 中的 UI 规则
+
+除了 `Checks (lint)` 运行的 Biome 插件之外，还有两项检查让每个界面都遵守门户的 UI 规则（参见
+[constitution 与指导](../constitution-and-guidance/#agentsmd)）：
+
+- **Phone-width coverage**（[#1325](https://github.com/AlexTo/discava/pull/1325)）。它读取每个门户生成的
+  `routeTree.gen.ts`，当 `packages/e2e/src/scenarios/phone-width.e2e.ts` 中没有任何 `page.goto` 打开某个路由时
+  就失败。这个场景以 375px 加载各门户，并检查没有任何内容横向滚动。无法有步骤的路由放进检查旁边的允许列表，
+  附上理由和将来会补上它的 issue。
+- **每个场景中的焦点守卫**（[#1319](https://github.com/AlexTo/discava/pull/1319)）。场景从
+  `packages/e2e/src/helpers/test.ts` 获取 `test`，它把不变式 fixture 和一个焦点守卫合并在一起。在可聚焦元素上
+  点击或按键之后，等页面稳定下来，焦点不能停在 `<body>` 上，否则键盘或屏幕阅读器用户会在那里失去自己的位置。
+  已知的情况可以用一个注解豁免，注解写明它对应的未关闭 issue 和它涵盖的按钮，所以同一场景中新出现的焦点丢失
+  仍然会失败。
+
+e2e 浏览器现在包括 Firefox，用于一个文字缩放场景：只有 Firefox 能设置真正的仅文字缩放所改变的默认字号。
+
 ## 保持快速
 
 检查时间就是智能体的反馈时间：一次运行多花的每一分钟，都会加到每一轮修复上。Discava 从四个方面缩短了
@@ -114,8 +132,9 @@ Discava 过去会锁定每个智能体 pull request，现在改为依靠交互�
 - **Check for mutations**：构建之后运行 `git diff --exit-code`。如果 lint 或某个同步 generator 修改了
   未提交的文件，它就会失败。
 - **Trivy**：漏洞和密钥扫描。参见[部署与安全](../deploy-and-security/)。
-- **Playwright cache**：以 PR 运行会查找的键保存 Chromium。PR 只能从它自己的 ref 或 `main` 恢复缓存。
+- **Playwright cache**：以 PR 运行会查找的键保存 Chromium 和 Firefox。PR 只能从它自己的 ref 或 `main` 恢复缓存。
   出于同样的原因，lint、测试和构建步骤会保存每个 PR 首次运行所基于的 Nx 缓存。
-- **Deploy Docs** 到 GitHub Pages，前提是在此期间 `main` 上没有更新的 commit 落地。
+- **Deploy Docs** 到 GitHub Pages，前提是在此期间 `main` 上没有更新的 commit 落地。构建步骤根据它所在的仓库设置
+  `DOCS_SITE` 和 `DOCS_BASE_PATH`，所以 fork 的文档会按 fork 自己的 Pages 地址构建。
 
 下一步：[本地栈](../local-stack/)。

@@ -42,7 +42,7 @@ folder: trouver le dossier de spec
 valid: "tasks.md valide ?" {shape: diamond}
 fail: faire échouer l'exécution
 next: "groupe suivant avec\ndes tâches d'agent restantes ?" {shape: diamond}
-done: terminé
+done: "fermer l'issue parente,\nou lister ses tâches (human)"
 exists: "une issue existe\ndéjà pour lui ?" {shape: diamond}
 stalled: commenter sur la PR
 open: ouvrir l'issue {shape: page}
@@ -70,6 +70,7 @@ exists -> open: non
 4. **Grouper les phases** (`tasks.ts`) : tout jusqu'à la première phase `User Story` incluse, puis
    chaque phase suivante seule.
 5. **Choisir le groupe suivant** : le premier qui a une tâche non cochée qui n'est pas **(human)**.
+   Quand il n'y en a aucun, le travail de l'agent sur la spec est terminé : voir l'étape 9.
 6. **Chercher une issue existante.** Chaque corps d'issue commence par un marqueur comme
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`. Si une issue existe déjà pour
    ce groupe (ouverte ou fermée), le script n'en ouvre pas d'autre. Un marqueur ne compte que dans
@@ -84,7 +85,14 @@ exists -> open: non
    pour que seules les personnes avec un accès en écriture puissent commenter ce que lira l'agent
    Développeur, et ne reçoit le label `openhands` qu'ensuite. Si le verrouillage échoue, le label
    n'est jamais ajouté et l'exécution échoue, en nommant l'issue à verrouiller et à labelliser à la
-   main.
+   main. L'issue est aussi liée à l'issue parente de la spec comme sous-issue, pour que la parente
+   montre l'avancement de la fonctionnalité.
+9. **Terminer l'issue parente** (`parent.ts`). Les PR de l'agent disent seulement `Refs #<parent>`,
+   donc rien d'autre ne la fermerait. Dès qu'aucun groupe n'a plus de tâche d'agent, le script ferme
+   la parente ou, tant que des tâches **(human)** ne sont pas cochées, y commente une fois leurs IDs
+   et la laisse ouverte. Les cocher puis lancer le workflow à la main pour le dossier de spec la
+   ferme. Discava a ajouté cela le 29 novembre ([#1327](https://github.com/AlexTo/discava/pull/1327)),
+   alors que des issues parentes de specs terminées étaient restées ouvertes.
 
 ## L'issue qu'il ouvre
 

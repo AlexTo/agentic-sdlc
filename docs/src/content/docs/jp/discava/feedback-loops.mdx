@@ -15,12 +15,28 @@ import { Aside } from '@astrojs/starlight/components';
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml` は `workflow_run` で実行されます。`openhands/` ブランチの pull request に
-対して **PR Checks** が `failure` または `timed_out` で完了したときです。デフォルトブランチをチェックアウトし、
+対して **PR Checks** が `failure` または `timed_out` で完了したときです。また `check_run` でも実行されます。
+そのような PR で Codecov 自身のチェックが失敗したときです。デフォルトブランチをチェックアウトし、
 `agent-ci-status` を実行します。2 つのワークフローに共通する手順は、1 つの再利用可能なワークフロー
 `agent-status.yml` にあります。呼び出し側はそれぞれ、独自のトリガー、条件、concurrency グループ、権限を持ちます。
 
 `workflow_run` であることが重要です。PR Checks は PR のコード上で読み取り専用のトークンで実行されましたが、
 これはデフォルトブランチのコンテキストで、書き込みできるトークンを使って実行されます。
+
+`check_run` のトリガーがあるのは、Codecov がカバレッジを PR Checks が通った後に独自のチェック実行として報告するので、
+カバレッジの失敗がワークフローの実行を失敗させることがなかったからです。11 月 29 日
+([#1332](https://github.com/AlexTo/discava/pull/1332)) までは、赤い `codecov/patch` は放置されていました。
+これに伴って 2 つの細かい点があります。
+
+- **concurrency グループはワークフローではなくジョブに置く。** どのブランチであれ、終了したチェック実行はすべて
+  ワークフローを起動し、その `if` がそれをスキップします。スキップされた実行がワークフローレベルのグループを
+  持っていると、意味のある保留中の実行を置き換えてしまいます。
+- **1 つのコミットにつき 1 回の試行。** すでに差し戻したコミットは再び差し戻さないので、同じコミットでの
+  PR Checks の失敗と Codecov の失敗は 1 回の試行として数えられます。
+
+Codecov のアップローダーは `.gitignore` を無視するので、どちらのアップロードステップも `exclude: .nx` を渡します。
+それがないと、アップローダーは Nx のキャッシュにあるキャッシュ済みの実行すべての `lcov.info` を送り、その古い行番号が
+未カバーとして数えられていました。
 
 スクリプト (`src/agent-ci/`):
 
@@ -28,7 +44,9 @@ import { Aside } from '@astrojs/starlight/components';
    PR の作成者から来るものだからです。11 月 22 日までは `openhands/issue-<n>` にしか一致しなかったため、
    テスト担当が `openhands/test-fix-<n>` で開いた修正 PR では、失敗したチェックが何も示されませんでした。
 2. open な PR、そのラベルと現在の head、そして実行のコミットに付いたステータスを探します。
-3. `E2E tests (3/4)` や `Checks (lint)` のような、失敗したジョブを列挙します。
+3. `E2E tests (3/4)` や `Checks (lint)` のような、失敗したジョブを列挙します。Codecov の場合は、
+   `codecov/patch (60.00% of diff hit (target 80.00%))` のように Codecov の要約を添えてチェックの名前を挙げ、
+   カバーされていない行を示す Codecov のレポートへリンクします。
 4. `planCi()` を呼び出します。これは `ignore`、`send-back`、`give-up` のいずれかを返します。
 5. `send-back` の場合: `ci-fix-<n>` を追加し、失敗したジョブを説明に、実行をリンクにしたステータスを投稿します。
 6. `give-up` の場合: `ci-fix-exhausted` を追加してコメントします。たとえば次のようなものです。

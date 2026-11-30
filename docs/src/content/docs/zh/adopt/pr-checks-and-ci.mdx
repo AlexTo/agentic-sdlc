@@ -30,7 +30,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | `e2e` | `matrix.shard` 中的分片数，按你的测试套件设置。一个分片在运行第一个测试之前大约要花两分钟，所以当每个分片的测试大约也只需要这么久时，就不要再加分片了 |
    | `e2e-screenshots` | 无需修改，只要完成了[第 8 步](../local-stack-and-e2e/) |
 
-   在 `ci.yml` 中，删除 `deploy_docs` job 及其 `pages: write` 权限，除非你要从 `docs/` 发布一个文档站点。
+   在 `ci.yml` 中，删除 `deploy_docs` job、它的 `pages: write` 权限以及 `Set the docs site address` 步骤，除非你要从 `docs/` 发布一个文档站点。如果要发布，这个步骤会按你仓库的 GitHub Pages 地址构建站点；使用自定义域名时，设置仓库变量 `DOCS_SITE` 和 `DOCS_BASE_PATH`。
 
 3. **保留让智能体保持快速的部分。** `ci.yml` 中的 `Check for mutations` 步骤（构建之后执行 `git diff
    --exit-code`）能发现智能体忘记提交的生成文件。`playwright-cache` job 从 `main` 保存 Chromium，因为 PR 的运行只能恢复在那里保存的缓存。`build` job 从 `main` 保存 Nx 的任务缓存，所以 PR 的第一次运行会回放 `main` 已经构建过的内容，智能体在每一轮修复中都能少等一些。PR Checks 中的每个 `checks` 分支也以同样的方式保留自己的缓存，只有 `lint` 例外，它只恢复缓存。`init-monorepo` 把缓存上限设为 1 GB，Cache Cleanup 会释放已关闭 PR 在仓库 10 GB 额度中所占的部分。这为 Discava 节省了什么，见[保持快速](../../discava/pr-checks/#保持快速)。
@@ -54,7 +54,7 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 ```
 
 <Aside type="note">
-复制来的文件中的 `codecov/codecov-action` 需要一个 `CODECOV_TOKEN` secret。如果你不使用 Codecov，就删掉这一步。
+复制来的文件中的 `codecov/codecov-action` 需要一个 `CODECOV_TOKEN` secret。如果你不使用 Codecov，就删掉这一步。如果使用，保留它的 `exclude: .nx`：上传器会忽略 `.gitignore`，否则会把 Nx 缓存中过时的覆盖率发送出去。Codecov 在 PR Checks 通过之后才报告，所以 Agent CI Status 在 Codecov 检查失败时也会把智能体送回去修改。
 </Aside>
 
 下一步：[7. 智能体 workflow](../agent-workflows/)。

@@ -18,8 +18,8 @@ khác nhau, và một quy tắc chỉ nằm ở đúng một lớp.
 
 ## Constitution
 
-`.specify/memory/constitution.md`, phiên bản 1.2.1, phê chuẩn ngày 7 tháng 11 năm 2026. Tám nguyên
-tắc, mỗi nguyên tắc có một lý do ngắn. Những nguyên tắc quan trọng nhất với agent:
+`.specify/memory/constitution.md`, phiên bản 1.3.0, phê chuẩn ngày 7 tháng 11 năm 2026 và sửa đổi
+lần cuối ngày 29 tháng 11. Tám nguyên tắc, mỗi nguyên tắc có một lý do ngắn. Những nguyên tắc quan trọng nhất với agent:
 
 ### III. Mọi thứ chạy local
 
@@ -57,6 +57,18 @@ nó được kiểm tra ở thời điểm **lập kế hoạch**: thêm key sau
 
 Không có quy tắc này, agent thêm lớp tương thích vào mọi thay đổi, vì thận trọng.
 
+### VI. Quy ước repository
+
+Phần lớn là các quy ước mà `AGENTS.md` nhắc lại. Phiên bản 1.3.0 thêm một quy ước chạm tới mọi kế
+hoạch:
+
+> A change to what a user sees meets the UI rules in `packages/websites/AGENTS.md`: the plan names
+> the shared components it uses, and each story that changes a portal or `packages/common/shadcn`
+> ends with a task to check its screens against that file.
+
+Cùng lần sửa đổi đó bỏ quy tắc rằng thay đổi docs tiếng Anh được dịch trong cùng PR: docs của
+Discava giờ chỉ viết bằng tiếng Anh, và các ngôn ngữ khác không còn được cập nhật theo.
+
 ### Phần quy trình phát triển
 
 Phần được viết riêng cho agent:
@@ -93,6 +105,24 @@ is a `PendingButton`, never `disabled={isPending}`: disabling the focused button
 các quy tắc mà những bản sửa của nó rút ra thành `contracts/ui-rules.md`, và user story cuối cùng
 của nó viết chúng vào file đó và xóa những gì bị nói hai lần. Agent tiếp theo xây một màn hình bắt
 đầu từ các quy tắc đó thay vì lặp lại những gì cuộc kiểm tra đã phát hiện.
+
+Các trang thêm vào sau những cuộc kiểm tra đó vẫn vi phạm quy tắc, nên ngày 29 tháng 11 Discava biến
+file này thành một cổng kiểm soát ở mỗi giai đoạn thay vì một tài liệu phải nhớ:
+
+- **Plan.** Plan template có một bảng UI Rules: mỗi quy tắc mà tính năng chạm tới, và component dùng
+  chung đáp ứng nó ([#1321](https://github.com/AlexTo/discava/pull/1321)).
+- **Task.** Mỗi story thay đổi một cổng kết thúc bằng một task kiểm tra mọi màn hình bị thay đổi ở
+  375px và 1440px, ở mọi trạng thái, chỉ bằng bàn phím. Skill `speckit-tasks` thêm task đó vào chỗ
+  còn thiếu.
+- **Hướng dẫn.** `AGENTS.md` gốc nói rằng file này nằm lồng bên trong, nên một agent chỉ nạp file
+  gốc phải mở nó trước.
+- **Lint.** Các plugin GritQL của Biome trong `biome-plugins/` làm lint thất bại với những lỗi cứ
+  quay lại mãi, chẳng hạn `disabled={isPending}` trên một `Button` hay `error.message` trong JSX
+  ([#1323](https://github.com/AlexTo/discava/pull/1323)). Mỗi plugin có một fixture pass và một
+  fixture fail, và các file đã vi phạm một quy tắc trước khi plugin của nó ra đời được liệt kê trong
+  `biome.json` cho đến khi được sửa.
+- **PR check và e2e.** Mọi route của cổng cần một bước trong kịch bản phone-width, và không thao tác
+  nào được để focus lại trên `<body>`. Xem [PR check](../pr-checks/#quy-tắc-ui-trong-ci).
 
 <Aside type="tip">
 `AGENTS.md` của Discava lớn lên từng dòng một, mỗi lần một review bắt được cùng một lỗi hai lần. Đó

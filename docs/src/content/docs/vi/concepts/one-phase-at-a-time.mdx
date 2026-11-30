@@ -21,7 +21,7 @@ i2: "issue 2\ngiai đoạn tiếp" {shape: page}
 p2: PR 2
 i3: "issue 3\ngiai đoạn cuối" {shape: page}
 p3: PR 3
-done: không có gì mở
+done: "đóng parent issue,\nhoặc liệt kê các task (human)"
 
 spec -> i1: merge
 i1 -> p1
@@ -69,7 +69,7 @@ Mọi lần merge khác đều bị bỏ qua, kể cả lần sửa `specs/`. PR
 
 | Tình huống | Điều gì xảy ra |
 | --- | --- |
-| Mọi task agent đã được đánh dấu | Không có gì mở. Tính năng đã xong. Các task **(human)** còn lại được để cho người review |
+| Mọi task agent đã được đánh dấu | Không có gì mở. Tính năng đã xong: Agent Issues đóng parent issue, hoặc, khi còn task **(human)** chưa đánh dấu, liệt kê chúng trên đó và đóng nó khi chúng đã được đánh dấu và workflow được chạy thủ công |
 | PR đã merge không đánh dấu hết task của nó | Issue tiếp theo cho nhóm đó đã tồn tại, nên không mở bản trùng. PR đã merge nhận một comment liệt kê ID các task chưa đánh dấu |
 | `tasks.md` không đúng định dạng mong đợi | Lần chạy thất bại thay vì giao cho agent sai task. PR check Tasks format thường chặn việc này sớm hơn |
 | Spec PR được merge mà không có `spec-ready` | Không có gì mở. Thêm label vào PR đã merge, và nó bắt đầu |

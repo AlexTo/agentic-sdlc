@@ -39,7 +39,7 @@ folder: spec 폴더 찾기
 valid: "tasks.md 유효?" {shape: diamond}
 fail: 실행 실패
 next: "에이전트 작업이 남은\n다음 그룹?" {shape: diamond}
-done: 완료
+done: "상위 issue 닫기,\n또는 그 (human) 작업 나열"
 exists: "그 issue가\n이미 있음?" {shape: diamond}
 stalled: PR에 댓글
 open: issue 열기 {shape: page}
@@ -64,7 +64,8 @@ exists -> open: 아니요
 3. **검증** (`validate.ts`). 형식 검사에 실패한 `tasks.md`는 에이전트에게 잘못된 작업을 넘기는 대신 실행을
    실패시킵니다.
 4. **phase 묶기** (`tasks.ts`): 첫 번째 `User Story` phase까지(포함)의 모든 것, 그다음 이후의 각 phase를 하나씩.
-5. **다음 그룹 고르기**: **(human)**이 아닌 체크되지 않은 작업이 있는 첫 그룹.
+5. **다음 그룹 고르기**: **(human)**이 아닌 체크되지 않은 작업이 있는 첫 그룹. 그런 그룹이 없으면 그 spec에
+   대한 에이전트의 일은 끝난 것입니다. 9단계를 참고하세요.
 6. **기존 issue 확인.** 모든 issue 본문은 `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->` 같은
    마커로 시작합니다. 이 그룹에 대한 issue가 이미 있으면(열려 있든 닫혀 있든) 스크립트는 또 하나를 열지 않습니다.
    마커는 workflow나 쓰기 권한이 있는 사람이 연 issue에서만 인정되므로, 낯선 사람의 issue가 spec의 사슬을 멈출
@@ -76,7 +77,13 @@ exists -> open: 아니요
 7. **issue 렌더링과 생성** (`issue.ts`), label 없이 만듭니다.
 8. **잠근 다음 label 붙이기** (`helpers/conversation-lock.ts`). issue를 잠가서 개발자 에이전트가 읽게 될 것에 쓰기
    권한이 있는 사람만 댓글을 달 수 있게 하고, 그제야 `openhands` label을 붙입니다. 잠금이 실패하면 label은 끝내
-   붙지 않고 실행이 실패하며, 직접 잠그고 label을 붙여야 할 issue를 알려 줍니다.
+   붙지 않고 실행이 실패하며, 직접 잠그고 label을 붙여야 할 issue를 알려 줍니다. issue는 spec의 상위 issue에
+   sub-issue로도 연결되므로, 상위 issue에 기능의 진행 상황이 표시됩니다.
+9. **상위 issue 마무리** (`parent.ts`). 에이전트의 PR은 `Refs #<parent>`라고만 쓰므로, 그 외에는 상위 issue를
+   닫을 것이 없습니다. 에이전트 작업이 남은 그룹이 없어지면 스크립트는 상위 issue를 닫고, **(human)** 작업이
+   체크되지 않은 채 남아 있는 동안에는 그 ID를 상위 issue에 한 번 댓글로 달고 열어 둡니다. 그 작업들을 체크하고
+   그 spec 폴더로 workflow를 직접 실행하면 상위 issue가 닫힙니다. 완료된 spec의 상위 issue가 열린 채로 남아 있었기
+   때문에 Discava는 11월 29일에 이것을 추가했습니다([#1327](https://github.com/AlexTo/discava/pull/1327)).
 
 ## 열리는 issue
 

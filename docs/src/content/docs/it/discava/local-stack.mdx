@@ -56,7 +56,8 @@ file per argomento (curriculum, attività degli studenti, media, analytics e cos
 studenti che hanno usato l'elemento", "l'ordine tra elementi fratelli è univoco", e più di quaranta
 altri.
 
-Una fixture di Playwright (`packages/e2e/src/helpers/table-invariants.ts`) li esegue **dopo ogni test
+Una fixture di Playwright (`packages/e2e/src/helpers/table-invariants.ts`, unita nel `test` che ogni
+scenario prende da `test.ts`) li esegue **dopo ogni test
 e2e**. Registra le violazioni che esistevano già prima del test e fallisce solo per quelle nuove,
 così i vecchi dati locali non possono far fallire un'esecuzione. Il messaggio indica l'invariante e
 il record in difetto. Un agente che scrive male un contatore se ne accorge nel test che l'ha scritto,

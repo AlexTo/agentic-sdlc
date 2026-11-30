@@ -41,7 +41,7 @@ folder: find the spec folder
 valid: "tasks.md valid?" {shape: diamond}
 fail: fail the run
 next: "next group with\nagent tasks left?" {shape: diamond}
-done: done
+done: "close the parent,\nor list its (human) tasks"
 exists: "issue for it\nalready exists?" {shape: diamond}
 stalled: comment on the PR
 open: open the issue {shape: page}
@@ -68,7 +68,8 @@ exists -> open: no
    than handing the agent the wrong tasks.
 4. **Group the phases** (`tasks.ts`): everything up to and including the first `User Story` phase,
    then each later phase on its own.
-5. **Pick the next group**: the first one with an unticked task that isn't **(human)**.
+5. **Pick the next group**: the first one with an unticked task that isn't **(human)**. When there
+   is none, the agent's work on the spec is done: see step 9.
 6. **Check for an existing issue.** Every issue body starts with a marker such as
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`. If an issue for this group
    already exists (open or closed), the script doesn't open another. A marker counts only in an
@@ -83,7 +84,14 @@ exists -> open: no
 8. **Lock it, then label it** (`helpers/conversation-lock.ts`). The issue is locked, so only people
    with write access can comment on what the Developer agent will read, and only then gets the
    `openhands` label. If the lock fails, the label is never added and the run fails, naming the
-   issue to lock and label by hand.
+   issue to lock and label by hand. The issue is also linked to the spec's parent issue as a
+   sub-issue, so the parent shows the feature's progress.
+9. **Finish the parent issue** (`parent.ts`). The agent's PRs only say `Refs #<parent>`, so
+   nothing else would close it. Once no group has an agent task left, the script closes the parent,
+   or, while **(human)** tasks are unticked, comments their IDs on it once and leaves it open.
+   Ticking them and running the workflow by hand for the spec folder closes it. Discava added this
+   on 29 November ([#1327](https://github.com/AlexTo/discava/pull/1327)), when parent issues of
+   finished specs had been left open.
 
 ## The issue it opens
 

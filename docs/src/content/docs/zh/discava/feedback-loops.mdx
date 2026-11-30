@@ -14,12 +14,19 @@ head 上一个名为 `software-factory/review`、状态为 `failure` 的 commit 
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml` 在 `workflow_run` 上运行，即当 **PR Checks** 针对 `openhands/`
-分支上的 pull request 以 `failure` 或 `timed_out` 完成时。它检出默认分支，并运行 `agent-ci-status`。
+分支上的 pull request 以 `failure` 或 `timed_out` 完成时；也在 `check_run` 上运行，即当 Codecov 自己的检查在这样的 pull request 上失败时。它检出默认分支，并运行 `agent-ci-status`。
 两个 workflow 共用的步骤放在一个可复用的 workflow `agent-status.yml` 中。每个调用方保留自己的触发器、
 条件、并发组和权限。
 
 `workflow_run` 很关键。它在默认分支的上下文中运行，带有一个可写的 token，即使 PR Checks 是用只读
 token 在 PR 的代码上运行的。
+
+之所以有 `check_run` 触发器，是因为 Codecov 以它自己的 check run 报告覆盖率，而且是在 PR Checks 已经通过之后，所以覆盖率失败从来不会让 workflow 运行失败。在 11 月 29 日（[#1332](https://github.com/AlexTo/discava/pull/1332)）之前，红色的 `codecov/patch` 一直无人响应。随之而来的有两个细节：
+
+- **并发组设在 job 上，而不是 workflow 上。** 任何分支上每个结束的 check run 都会启动这个 workflow，再由它的 `if` 跳过。被跳过的运行如果占着 workflow 级别的组，就会顶替掉一个真正要算数的、正在等待的运行。
+- **一个 commit，一次尝试。** 已经送回过的 commit 不会再被送回，所以同一个 commit 上的 PR Checks 失败和 Codecov 失败只占用一次尝试。
+
+Codecov 的上传器会忽略 `.gitignore`，所以两个上传步骤都传入 `exclude: .nx`。没有它时，上传器会把 Nx 缓存中每次缓存运行的 `lcov.info` 都发送出去，其中过时的行号被算作未覆盖。
 
 脚本（`src/agent-ci/`）：
 
@@ -27,7 +34,7 @@ token 在 PR 的代码上运行的。
    作者。在 11 月 22 日之前，它只匹配 `openhands/issue-<n>`，所以测试智能体在 `openhands/test-fix-<n>` 上
    打开的修复 PR 不会显示任何检查失败的迹象。
 2. 找到打开的 PR、它的标签和当前 head，以及这次运行所针对 commit 上的状态。
-3. 列出失败的 job，例如 `E2E tests (3/4)` 和 `Checks (lint)`。
+3. 列出失败的 job，例如 `E2E tests (3/4)` 和 `Checks (lint)`。对于 Codecov，它用 Codecov 的摘要来命名检查，例如 `codecov/patch (60.00% of diff hit (target 80.00%))`，并链接到 Codecov 的报告，报告中列出了未覆盖的行。
 4. 调用 `planCi()`，它返回 `ignore`、`send-back` 或 `give-up`。
 5. 对于 `send-back`：加上 `ci-fix-<n>`，然后发布状态，描述中写明失败的 job，并以这次运行作为链接。
 6. 对于 `give-up`：加上 `ci-fix-exhausted` 并发表评论，例如：

@@ -15,7 +15,8 @@ status llamado `software-factory/review` en estado `failure` en la cabeza del PR
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml` se ejecuta con `workflow_run`, cuando **PR Checks** termina con
-`failure` o `timed_out` para un pull request en una rama `openhands/`. Hace checkout de la
+`failure` o `timed_out` para un pull request en una rama `openhands/`, y con `check_run`, cuando
+falla el propio check de Codecov en uno de ellos. Hace checkout de la
 rama por defecto y ejecuta `agent-ci-status`. Los pasos que comparten ambos workflows están en un
 único workflow reutilizable, `agent-status.yml`. Cada llamador conserva su propio disparador, su
 condición, su grupo de concurrencia y sus permisos.
@@ -23,6 +24,21 @@ condición, su grupo de concurrencia y sus permisos.
 `workflow_run` es importante. Se ejecuta en el contexto de la rama por defecto, con un token que
 puede escribir, aunque PR Checks se haya ejecutado sobre el código del PR con un token de solo
 lectura.
+
+El disparador `check_run` está ahí porque Codecov informa de la cobertura como un check run propio,
+después de que PR Checks ya haya pasado, así que un fallo de cobertura nunca hacía fallar la
+ejecución del workflow. Hasta el 29 de noviembre ([#1332](https://github.com/AlexTo/discava/pull/1332))
+un `codecov/patch` en rojo se quedaba sin respuesta. Llegaron dos detalles con él:
+
+- **El grupo de concurrencia está en el job, no en el workflow.** Cada check run que termina, en
+  cualquier rama, arranca el workflow, y su `if` lo omite. Una ejecución omitida que tuviera un grupo
+  a nivel de workflow sustituiría a una ejecución pendiente que sí cuenta.
+- **Un commit, un intento.** Un commit que ya se devolvió no se vuelve a devolver, así que un fallo de
+  PR Checks y un fallo de Codecov en el mismo commit usan un solo intento.
+
+El uploader de Codecov ignora `.gitignore`, así que ambos pasos de subida pasan `exclude: .nx`. Sin
+eso, el uploader enviaba el `lcov.info` de cada ejecución en la caché de Nx, cuyos números de línea
+obsoletos contaban como líneas sin cubrir.
 
 El script (`src/agent-ci/`):
 
@@ -32,7 +48,9 @@ El script (`src/agent-ci/`):
    no mostraba ninguna señal de sus checks fallidos.
 2. Encuentra el PR abierto, sus labels y su cabeza actual, y los status del commit de la
    ejecución.
-3. Lista los jobs que han fallado, como `E2E tests (3/4)` y `Checks (lint)`.
+3. Lista los jobs que han fallado, como `E2E tests (3/4)` y `Checks (lint)`. Para Codecov, nombra
+   el check con el resumen de Codecov, como `codecov/patch (60.00% of diff hit (target
+   80.00%))`, y enlaza el informe de Codecov, que nombra las líneas sin cubrir.
 4. Llama a `planCi()`, que devuelve `ignore`, `send-back` o `give-up`.
 5. Para `send-back`: añade `ci-fix-<n>` y después publica el status con los jobs fallidos en la
    descripción y la ejecución como enlace.

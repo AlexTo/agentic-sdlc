@@ -21,7 +21,7 @@ i2: "issue 2\nnext phase" {shape: page}
 p2: PR 2
 i3: "issue 3\nlast phase" {shape: page}
 p3: PR 3
-done: nothing opens
+done: "parent issue closed,\nor its (human) tasks listed"
 
 spec -> i1: merge
 i1 -> p1
@@ -70,7 +70,7 @@ so a rule like "run when `specs/**` changes" would trigger itself.
 
 | Situation | What happens |
 | --- | --- |
-| Every agent task is ticked | Nothing opens. The feature is done. Any **(human)** tasks are left for the reviewer |
+| Every agent task is ticked | Nothing opens. The feature is done: Agent Issues closes its parent issue, or, while **(human)** tasks are unticked, lists them on it and closes it once they are ticked and the workflow is run by hand |
 | The merged PR didn't tick all its tasks | The next issue for that group already exists, so no duplicate opens. The merged PR gets a comment that lists the unticked task IDs |
 | `tasks.md` isn't in the expected format | The run fails instead of handing the agent the wrong tasks. The Tasks format PR check normally stops this earlier |
 | The spec PR merged without `spec-ready` | Nothing opens. Add the label to the merged PR, and it starts |

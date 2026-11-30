@@ -33,7 +33,9 @@ feedback without cloud credentials.
      - playwright.config.ts reads `E2E_SHARD` so the CI matrix can split the suite, starts `pnpm dev`, one worker, retries only in CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, which saves the pictures the PR Checks `e2e` job uploads
-       - table-invariants.ts a Playwright `test` that checks invariants after every scenario
+       - test.ts the `test` every scenario takes, merging the two fixtures below
+       - table-invariants.ts checks the invariants after every scenario
+       - focus-guard.ts fails a scenario when an action leaves focus on `<body>`
    </FileTree>
 
    Each scenario makes its own users and uniquely named data, and none resets local data, so they
@@ -50,10 +52,15 @@ feedback without cloud credentials.
    with a unit test that breaks it. `packages/notes-table/README.md`, "Rules that span records",
    walks through adding one.
 
-   Scenarios take `test` from `table-invariants.ts` instead of `@playwright/test`. After each
-   one, it fails the scenario if the table has a violation it didn't have before. Only *new*
-   violations count, so old local data never fails a run, and `expect.poll` gives background work
-   (stream handlers, recalculation) time to catch up.
+   Scenarios take `test` from `test.ts` instead of `@playwright/test`. After each one, it fails
+   the scenario if the table has a violation it didn't have before. Only *new* violations count,
+   so old local data never fails a run, and `expect.poll` gives background work (stream handlers,
+   recalculation) time to catch up.
+
+   The same `test` fails a scenario when a click or key press leaves focus on `<body>` once the
+   page settles, as deleting the focused item does unless the page moves focus on. A keyboard or
+   screen reader user loses their place there. To let a known case through while an issue tracks
+   it, annotate the test with `{ type: 'known-focus-loss', description: '#<issue> <button names>' }`.
 
 4. **Generate the writer map, and copy the pre-push hook.** Run
    `pnpm nx run @your-scope/tooling-agent:entity-writers` and commit the `entity-writers.json` it

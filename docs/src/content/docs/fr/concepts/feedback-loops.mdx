@@ -20,6 +20,7 @@ direction: right
 
 pr: l'agent Développeur pousse {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: agent Relecteur
 you: revue humaine
 
@@ -35,6 +36,8 @@ worker: "worker issue-to-PR\n(prochain passage)"
 pr -> checks
 checks -> review: tous terminés
 checks -> actions.ci: échec
+checks -> codecov: couverture
+codecov -> actions.ci: échec
 review -> actions.rv: changes requested
 review -> you: approuvée
 actions.ci -> status: ci-fix-N
@@ -45,7 +48,7 @@ worker -> pr: révise la même PR
 
 | | Boucle CI | Boucle de revue |
 | --- | --- | --- |
-| Déclenchée par | Le workflow PR Checks qui se termine en `failure` ou `timed_out` | Une revue sur la PR écrite par l'agent Relecteur, qui se termine par `🔄 CHANGES REQUESTED` |
+| Déclenchée par | Le workflow PR Checks qui se termine en `failure` ou `timed_out`, ou le check de Codecov qui échoue | Une revue sur la PR écrite par l'agent Relecteur, qui se termine par `🔄 CHANGES REQUESTED` |
 | Workflow | Agent CI Status | Agent Review Status |
 | Labels compteurs | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | Quand elle abandonne | `ci-fix-exhausted`, plus un commentaire | `review-fix-exhausted`, plus un commentaire |

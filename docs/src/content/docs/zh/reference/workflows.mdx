@@ -12,7 +12,7 @@ sidebar:
 | CI | `ci.yml` | 推送到 `main` 的 `push`、`workflow_dispatch` | `contents: read`、`pages: write`、`id-token: write` | `main` |
 | Agent Issues | `agent-issues.yml` | 针对 `main` 的 `pull_request: [closed, labeled]`、`workflow_dispatch(spec_folder)` | `contents: read`、`issues: write`、`pull-requests: write` | 合并 commit |
 | Archive Specs | `archive-specs.yml` | 推送到 `main` 且改动了 `specs/*/tasks.md` 的 `push`、`workflow_dispatch` | `contents: write`、`issues: read`、`pull-requests: write` | `main` |
-| Agent CI Status | `agent-ci.yml` | PR Checks 的 `workflow_run`，`completed` | `contents: read`、`actions: read`、`statuses: write`、`issues: write`、`pull-requests: write` | 默认分支（通过 Agent Status） |
+| Agent CI Status | `agent-ci.yml` | PR Checks 的 `workflow_run`，`completed`；`check_run: completed`（只处理失败的 Codecov 检查） | `contents: read`、`actions: read`、`statuses: write`、`issues: write`、`pull-requests: write` | 默认分支（通过 Agent Status） |
 | Agent Review Status | `agent-review.yml` | `pull_request_review: submitted` | `contents: read`、`statuses: write`、`issues: write`、`pull-requests: write` | 默认分支（通过 Agent Status） |
 | Agent Status | `agent-status.yml` | 由上面两者以 `workflow_call` 调用，并传入要运行的 Nx target | 调用方的权限 | 默认分支 |
 | Cache Cleanup | `cache-cleanup.yml` | `pull_request: closed` | `actions: write` | 无（把 PR 编号传给 `gh`） |
@@ -36,7 +36,7 @@ sidebar:
 | PR Checks | `pr-checks-<ref>` | 是：新的 push 让旧的运行失去意义 |
 | Agent Issues | `agent-issues-<PR number or folder>` | 否 |
 | Archive Specs | `archive-specs` | 否：一次只跑一个，因此不会有两个运行开出同一个 PR |
-| Agent CI Status | `agent-ci-<head branch>` | 否 |
+| Agent CI Status | `agent-ci-<head branch>`，设在 job 上，这样大量被跳过的 `check_run` 运行永远不会占用它 | 否 |
 | Agent Review Status | `agent-review-<PR number>` | 否 |
 | Deploy | `deploy-<stage>` | 否 |
 | Post-merge Verify | `post-merge-verify` | 否：一次只跑一个，因此两次相隔很近的部署绝不会为同一个 PR 开出两个 issue |

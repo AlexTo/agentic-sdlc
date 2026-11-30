@@ -33,7 +33,9 @@ real sin credenciales de la nube.
      - playwright.config.ts lee `E2E_SHARD` para que la matriz de CI pueda dividir la suite, arranca `pnpm dev`, un worker, reintentos solo en CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, que guarda las imágenes que sube el job `e2e` de PR Checks
-       - table-invariants.ts un `test` de Playwright que comprueba los invariantes después de cada escenario
+       - test.ts el `test` que toma cada escenario, que combina los dos fixtures de abajo
+       - table-invariants.ts comprueba los invariantes después de cada escenario
+       - focus-guard.ts hace fallar un escenario cuando una acción deja el foco en `<body>`
    </FileTree>
 
    Cada escenario crea sus propios usuarios y datos con nombres únicos, y ninguno reinicia los datos locales, así que
@@ -50,10 +52,16 @@ real sin credenciales de la nube.
    con un test unitario que la rompa. `packages/notes-table/README.md`, "Rules that span records",
    explica paso a paso cómo añadir una.
 
-   Los escenarios toman `test` de `table-invariants.ts` en lugar de `@playwright/test`. Después de cada
+   Los escenarios toman `test` de `test.ts` en lugar de `@playwright/test`. Después de cada
    uno, hace fallar el escenario si la tabla tiene una violación que antes no tenía. Solo cuentan las
    violaciones *nuevas*, así que los datos locales antiguos nunca hacen fallar una ejecución, y `expect.poll` da
    tiempo al trabajo en segundo plano (handlers de streams, recálculos) para ponerse al día.
+
+   El mismo `test` hace fallar un escenario cuando un clic o una pulsación de tecla deja el foco en `<body>`
+   una vez que la página se estabiliza, como ocurre al borrar el elemento con el foco si la página no mueve
+   el foco a otro sitio. Ahí un usuario de teclado o de lector de pantalla pierde su posición. Para dejar
+   pasar un caso conocido mientras una issue lo sigue, anota el test con
+   `{ type: 'known-focus-loss', description: '#<issue> <button names>' }`.
 
 4. **Genera el mapa de writers y copia el hook pre-push.** Ejecuta
    `pnpm nx run @your-scope/tooling-agent:entity-writers` y haz commit del `entity-writers.json` que

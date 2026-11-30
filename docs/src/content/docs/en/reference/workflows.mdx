@@ -12,7 +12,7 @@ sidebar:
 | CI | `ci.yml` | `push` to `main`, `workflow_dispatch` | `contents: read`, `pages: write`, `id-token: write` | `main` |
 | Agent Issues | `agent-issues.yml` | `pull_request: [closed, labeled]` to `main`, `workflow_dispatch(spec_folder)` | `contents: read`, `issues: write`, `pull-requests: write` | The merge commit |
 | Archive Specs | `archive-specs.yml` | `push` to `main` changing `specs/*/tasks.md`, `workflow_dispatch` | `contents: write`, `issues: read`, `pull-requests: write` | `main` |
-| Agent CI Status | `agent-ci.yml` | `workflow_run` of PR Checks, `completed` | `contents: read`, `actions: read`, `statuses: write`, `issues: write`, `pull-requests: write` | The default branch (through Agent Status) |
+| Agent CI Status | `agent-ci.yml` | `workflow_run` of PR Checks, `completed`; `check_run: completed` (acts only on a failed Codecov check) | `contents: read`, `actions: read`, `statuses: write`, `issues: write`, `pull-requests: write` | The default branch (through Agent Status) |
 | Agent Review Status | `agent-review.yml` | `pull_request_review: submitted` | `contents: read`, `statuses: write`, `issues: write`, `pull-requests: write` | The default branch (through Agent Status) |
 | Agent Status | `agent-status.yml` | `workflow_call` from the two above, with the Nx target to run | The caller's | The default branch |
 | Cache Cleanup | `cache-cleanup.yml` | `pull_request: closed` | `actions: write` | Nothing (passes the PR number to `gh`) |
@@ -36,7 +36,7 @@ sidebar:
 | PR Checks | `pr-checks-<ref>` | yes: a new push makes the old run pointless |
 | Agent Issues | `agent-issues-<PR number or folder>` | no |
 | Archive Specs | `archive-specs` | no: one run at a time, so two never open the same PR |
-| Agent CI Status | `agent-ci-<head branch>` | no |
+| Agent CI Status | `agent-ci-<head branch>`, on the job, so the many skipped `check_run` runs never hold it | no |
 | Agent Review Status | `agent-review-<PR number>` | no |
 | Deploy | `deploy-<stage>` | no |
 | Post-merge Verify | `post-merge-verify` | no: one run at a time, so two deploys close together never open two issues for one PR |

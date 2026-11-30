@@ -57,7 +57,8 @@ stack partagée :
 un fichier par thème (programme, activité des étudiants, médias, analytique, etc.) : « a course has an instructor », « a student's activity count matches the students who used the
 item », « sibling order is unique », et plus de quarante autres.
 
-Une fixture Playwright (`packages/e2e/src/helpers/table-invariants.ts`) les exécute **après chaque test
+Une fixture Playwright (`packages/e2e/src/helpers/table-invariants.ts`, fusionnée dans le `test`
+que chaque scénario prend depuis `test.ts`) les exécute **après chaque test
 e2e**. Elle enregistre les violations qui existaient déjà avant le test et n'échoue que sur les
 nouvelles, pour que d'anciennes données locales ne puissent pas faire échouer une exécution. Le
 message nomme l'invariant et l'enregistrement fautif. Un agent qui écrit mal un compteur le découvre

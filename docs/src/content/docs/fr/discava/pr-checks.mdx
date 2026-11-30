@@ -17,6 +17,7 @@ retours de l'agent.
 | `Tasks format` | `validate-tasks`, seulement quand un `tasks.md` ou son lecteur a changé | Un `tasks.md` que le workflow Agent Issues lirait mal (manque 5) |
 | `UI Screenshots` | `ui-screenshots` | Un changement d'UI sans nouvelles captures d'écran (manque 6) |
 | `Invariant coverage` | `invariant-coverage`, seulement quand du code qui pourrait écrire dans la table principale a changé | Un nouvel écrivain d'un enregistrement partagé sans changement des invariants. Voir [Stack locale](../local-stack/#des-invariants-après-chaque-test) |
+| `Phone-width coverage` | `phone-width-coverage`, seulement quand les routes d'un portail, le scénario en largeur téléphone ou le check ont changé | Une route de portail sans étape dans `phone-width.e2e.ts`, et sans raison pour cela dans la liste d'autorisation du check |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`, en shards | Flux utilisateur cassés, invariants enfreints, conditions de course |
 | `E2E tests` | Rassemble les douze shards en un seul résultat | Donne à la protection de branche un nom stable, quel que soit le nombre de shards |
 | `E2E screenshots` | `screenshots-comment` | Liste les images sur la PR, et dans le résumé du job |
@@ -81,6 +82,28 @@ sur une limite d'interaction à la place (voir
 [Qui peut commenter](../post-merge-verify/#qui-peut-commenter)), donc le commentaire est de nouveau
 publié.
 
+## Les règles d'UI dans la CI
+
+Deux checks soumettent chaque écran aux règles d'UI des portails (voir
+[Constitution et consignes](../constitution-and-guidance/#agentsmd)), en plus des plugins Biome que
+lance `Checks (lint)` :
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325)). Il lit le
+  `routeTree.gen.ts` généré de chaque portail et échoue quand aucun `page.goto` de
+  `packages/e2e/src/scenarios/phone-width.e2e.ts` n'ouvre une route. Ce scénario charge les portails
+  à 375px et vérifie que rien ne défile horizontalement. Une route qui ne peut pas avoir d'étape va
+  dans une liste d'autorisation à côté du check, avec la raison et l'issue qui l'ajoutera.
+- **Un garde de focus dans chaque scénario** ([#1319](https://github.com/AlexTo/discava/pull/1319)).
+  Les scénarios prennent `test` depuis `packages/e2e/src/helpers/test.ts`, qui fusionne la fixture
+  des invariants avec un garde de focus. Après un clic ou une frappe au clavier sur un élément
+  focalisable, une fois la page stabilisée, le focus ne doit pas être sur `<body>`, où un utilisateur
+  au clavier ou de lecteur d'écran perd sa place. Un cas connu est excusé par une annotation qui
+  nomme son issue ouverte et les boutons qu'elle couvre, donc une nouvelle perte dans le même
+  scénario échoue toujours.
+
+Les navigateurs e2e incluent désormais Firefox, pour un scénario de zoom du texte : seul Firefox peut
+définir la taille de police par défaut que modifie un vrai zoom du texte seul.
+
 ## Garder les checks rapides
 
 Le temps des checks est le temps de retour de l'agent : chaque minute que prend une exécution
@@ -138,10 +161,11 @@ sinon une tentative à l'agent.
 - **Check for mutations** : `git diff --exit-code` après le build. Il échoue si le lint ou un
   générateur de synchronisation a modifié des fichiers qui n'ont pas été commités.
 - **Trivy** : l'analyse des vulnérabilités et des secrets. Voir [Déploiement et sécurité](../deploy-and-security/).
-- **Playwright cache** : enregistre Chromium sous la clé que cherchent les exécutions de PR. Une PR ne
+- **Playwright cache** : enregistre Chromium et Firefox sous la clé que cherchent les exécutions de PR. Une PR ne
   peut restaurer que les caches de sa propre ref ou de `main`. Pour la même raison, les étapes lint,
   test et build enregistrent le cache Nx dont part la première exécution de chaque PR.
 - **Deploy Docs** vers GitHub Pages, seulement si aucun commit plus récent n'est arrivé sur `main`
-  entre-temps.
+  entre-temps. L'étape de build définit `DOCS_SITE` et `DOCS_BASE_PATH` à partir du dépôt où elle
+  s'exécute, donc la documentation d'un fork est construite pour l'adresse Pages du fork lui-même.
 
 Suite : [Stack locale](../local-stack/).

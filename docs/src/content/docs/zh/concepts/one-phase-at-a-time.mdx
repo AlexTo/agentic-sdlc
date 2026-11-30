@@ -21,7 +21,7 @@ i2: "issue 2\n下一阶段" {shape: page}
 p2: PR 2
 i3: "issue 3\n最后阶段" {shape: page}
 p3: PR 3
-done: 不再打开任何 issue
+done: "关闭父 issue，\n或列出其 (human) 任务"
 
 spec -> i1: 合并
 i1 -> p1
@@ -69,7 +69,7 @@ Agent Issues 在 pull request 合并到 `main` 时运行，并且只对两种合
 
 | 情况 | 会发生什么 |
 | --- | --- |
-| 每个智能体任务都已勾选 | 不会打开任何 issue。功能完成。所有 **(human)** 任务都留给评审者 |
+| 每个智能体任务都已勾选 | 不会打开任何 issue。功能完成：Agent Issues 关闭它的父 issue；如果还有未勾选的 **(human)** 任务，就把它们列在父 issue 上，等它们勾选并手动运行该 workflow 后再关闭 |
 | 合并的 PR 没有勾选它的全部任务 | 该组的下一个 issue 已经存在，所以不会重复打开。合并的 PR 会收到一条评论，列出未勾选的任务 ID |
 | `tasks.md` 不是预期的格式 | 运行会失败，而不是把错误的任务交给智能体。Tasks format PR 检查通常会更早阻止这种情况 |
 | spec PR 在没有 `spec-ready` 的情况下被合并 | 不会打开任何 issue。给这个已合并的 PR 加上该标签，它就会开始 |

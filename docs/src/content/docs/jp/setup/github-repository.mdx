@@ -67,7 +67,7 @@ workflow が使うすべてのラベル、チェックがグリーンで承認�
    | `main` のブランチ保護 | pull request、1 件の承認、古い承認の取り消し、そして 7 つの必須チェック: `Checks (lint)`、`Checks (test)`、`Checks (build)`、`Tasks format`、`Invariant coverage`、`E2E tests`、`UI Screenshots` |
    | workflow のトークンを読み取り専用にし、Actions が pull request を開いたり承認したりできないようにする | pull request を開ける workflow は、承認もできてしまう。Archive Specs は、完了した spec を `specs/_archive/` に移すブランチを push し、入力済みの pull request を開くリンクを警告に出すので、それを送信する |
    | やり取りをコラボレーターに限定（6 か月間） | 公開リポジトリの fork は公開され、エージェントは push できるトークンを持ったまま、作業対象のすべてのコメントを読む |
-   | Actions からの GitHub Pages | CI の **Deploy Docs** ジョブがこのサイトを公開する |
+   | Actions からの GitHub Pages | CI の **Deploy Docs** ジョブがこのサイトを、fork 自身の Pages のアドレスに合わせてビルドして公開する |
    | リポジトリ変数 `AGENT_APP_LOGIN` を App の bot ログイン `<app-name>[bot]` に設定 | GitHub は App のレビューにリポジトリとの関係 (association) を与えないので、glue がレビュー担当の判定でエージェントを差し戻すのは、書き込み権限を持つ人と、この変数で指定された App からの判定だけ |
 
    保護ではバイパスを許可したままにしてあるので、オーナーであるあなたは、spec PR のように自分で開いた

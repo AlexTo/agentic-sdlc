@@ -12,7 +12,7 @@ sidebar:
 | CI | `ci.yml` | `push` lên `main`, `workflow_dispatch` | `contents: read`, `pages: write`, `id-token: write` | `main` |
 | Agent Issues | `agent-issues.yml` | `pull_request: [closed, labeled]` vào `main`, `workflow_dispatch(spec_folder)` | `contents: read`, `issues: write`, `pull-requests: write` | Merge commit |
 | Archive Specs | `archive-specs.yml` | `push` lên `main` thay đổi `specs/*/tasks.md`, `workflow_dispatch` | `contents: write`, `issues: read`, `pull-requests: write` | `main` |
-| Agent CI Status | `agent-ci.yml` | `workflow_run` của PR Checks, `completed` | `contents: read`, `actions: read`, `statuses: write`, `issues: write`, `pull-requests: write` | Nhánh mặc định (qua Agent Status) |
+| Agent CI Status | `agent-ci.yml` | `workflow_run` của PR Checks, `completed`; `check_run: completed` (chỉ xử lý khi một check Codecov thất bại) | `contents: read`, `actions: read`, `statuses: write`, `issues: write`, `pull-requests: write` | Nhánh mặc định (qua Agent Status) |
 | Agent Review Status | `agent-review.yml` | `pull_request_review: submitted` | `contents: read`, `statuses: write`, `issues: write`, `pull-requests: write` | Nhánh mặc định (qua Agent Status) |
 | Agent Status | `agent-status.yml` | `workflow_call` từ hai workflow trên, với Nx target cần chạy | Của workflow gọi | Nhánh mặc định |
 | Cache Cleanup | `cache-cleanup.yml` | `pull_request: closed` | `actions: write` | Không gì cả (truyền số PR cho `gh`) |
@@ -36,7 +36,7 @@ sidebar:
 | PR Checks | `pr-checks-<ref>` | có: một lần push mới khiến lần chạy cũ vô nghĩa |
 | Agent Issues | `agent-issues-<PR number or folder>` | không |
 | Archive Specs | `archive-specs` | không: mỗi lúc một lần chạy, nên hai lần chạy không bao giờ mở cùng một PR |
-| Agent CI Status | `agent-ci-<head branch>` | không |
+| Agent CI Status | `agent-ci-<head branch>`, đặt trên job, để nhiều lần chạy `check_run` bị bỏ qua không bao giờ giữ nó | không |
 | Agent Review Status | `agent-review-<PR number>` | không |
 | Deploy | `deploy-<stage>` | không |
 | Post-merge Verify | `post-merge-verify` | không: mỗi lúc một lần chạy, nên hai lần deploy sát nhau không bao giờ mở hai issue cho một PR |

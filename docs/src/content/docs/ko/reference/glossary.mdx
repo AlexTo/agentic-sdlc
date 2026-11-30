@@ -23,7 +23,7 @@ sidebar:
 | **(human) task** | 사람이나 실행 중인 스택이 필요한 `tasks.md`의 task. 에이전트는 건너뜁니다 |
 | **Invariant** | 모든 데이터에 대한 규칙으로, 매 e2e 테스트 이후 확인합니다 |
 | **마커** | glue가 자신의 issue와 댓글을 찾는 데 쓰는 숨겨진 HTML 주석 |
-| **상위 issue** | 기능의 추적 issue로, `spec.md`에 명시되고 모든 PR이 참조합니다 |
+| **상위 issue** | 기능의 추적 issue로, `spec.md`에 명시되고 모든 PR이 참조합니다. Agent Issues가 각 구현 issue를 여기에 연결하고, 모든 task가 체크되면 닫습니다 |
 | **merge 후 테스트** | merge된 pull request를 배포된 개발 stage에서 테스터 에이전트가 테스트하는 것 |
 | **Phase** | `tasks.md`의 `## Phase <n>: <title>` 섹션 |
 | **리뷰어 에이전트** | 검사가 끝난 pull request를 리뷰하는 역할 |

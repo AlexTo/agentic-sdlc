@@ -67,7 +67,7 @@ có check xanh và một lượt duyệt, và comment được giới hạn cho 
    | Branch protection trên `main` | Một pull request, một lượt duyệt, lượt duyệt cũ bị hủy, và bảy check bắt buộc: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
    | Token của workflow chỉ đọc, và Actions không được mở hay duyệt pull request | Một workflow có thể mở pull request thì cũng có thể duyệt một pull request. Archive Specs push nhánh chuyển một spec đã xong vào `specs/_archive/` và cảnh báo kèm một liên kết mở pull request của nó, đã điền sẵn, để bạn gửi |
    | Tương tác giới hạn cho collaborator, trong sáu tháng | Một bản fork của một repository công khai cũng công khai, và các agent đọc mọi comment trên những gì chúng làm việc trong khi đang giữ một token có thể push |
-   | GitHub Pages từ Actions | Job **Deploy Docs** của CI publish trang web này |
+   | GitHub Pages từ Actions | Job **Deploy Docs** của CI publish trang web này, được build cho địa chỉ Pages của chính fork của bạn |
    | Biến repository `AGENT_APP_LOGIN`, đặt bằng bot login của app, `<app-name>[bot]` | GitHub không gán cho review của một app quan hệ nào với repository, nên glue chỉ gửi agent quay lại khi có verdict của Reviewer từ người có quyền ghi và từ app mà biến này chỉ định |
 
    Branch protection vẫn cho phép bypass, để bạn, với tư cách chủ sở hữu, merge được một pull request

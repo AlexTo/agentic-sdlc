@@ -26,6 +26,7 @@ sidebar:
 | エージェントが修正したが、新しい head を誰もレビューしない | エージェントが `openhands-review` を付け直さなかった | 手動で付け直す |
 | push が拒否された: `refusing to allow a GitHub App to create or update workflow` | App に **Workflows** の書き込み権限がなく、ブランチが `.github/workflows/` に触れている（`main` のマージ経由が多い） | App の設定で権限を与え、インストール側で新しい権限を承認する。次のポーリングで再試行される。personal access token の場合はメッセージにそれが表示され、トークンに `workflow` スコープが必要 |
 | すべての automation が失敗する: `The GitHub credential GITHUB_PERSONAL_ACCESS_TOKEN is unavailable`、または `401 Bad credentials` | シークレットがない、または 1 時間以上前の App のトークンが入っている | `pnpm agent-canvas` で Agent Canvas を起動し、動かしたままにする。45 分ごとにトークンを置き換え、保存するたびにログに出す。Agent Canvas をサービスとして動かしている場合は、`pnpm agent-canvas --once` を実行するタイマーを確認する |
+| spec の親 issue が、最後の PR がマージされた後も open のまま | その `tasks.md` の (human) タスクが未チェックで、Agent Issues がそれらを親 issue に列挙した | それらを行ってチェックを付け、spec フォルダーを指定して Agent Issues を手動で実行する |
 | `ci-fix-exhausted` | 5 回の修正で収束しなかった | 最後の失敗を読む。たいていは spec か plan があいまい。それを直し、ラベルを外して再実行する |
 
 ## レビュー

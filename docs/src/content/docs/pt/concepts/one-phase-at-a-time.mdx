@@ -21,7 +21,7 @@ i2: "issue 2\npróxima fase" {shape: page}
 p2: PR 2
 i3: "issue 3\núltima fase" {shape: page}
 p3: PR 3
-done: nada abre
+done: "issue pai fechada,\nou suas tarefas (human) listadas"
 
 spec -> i1: merge
 i1 -> p1
@@ -70,7 +70,7 @@ então uma regra como "rodar quando `specs/**` mudar" dispararia a si mesma.
 
 | Situação | O que acontece |
 | --- | --- |
-| Toda tarefa de agent está marcada | Nada abre. A feature está pronta. As tarefas **(human)** ficam para o revisor |
+| Toda tarefa de agent está marcada | Nada abre. A feature está pronta: o Agent Issues fecha a issue pai ou, enquanto houver tarefas **(human)** não marcadas, lista-as nela e a fecha quando forem marcadas e o workflow for executado à mão |
 | O PR mergeado não marcou todas as suas tarefas | A próxima issue desse grupo já existe, então nenhuma duplicata abre. O PR mergeado recebe um comentário que lista os IDs das tarefas não marcadas |
 | O `tasks.md` não está no formato esperado | A execução falha em vez de entregar as tarefas erradas ao agent. O PR check Tasks format normalmente barra isso antes |
 | O spec PR foi mergeado sem `spec-ready` | Nada abre. Adicione o label ao PR mergeado e ela começa |

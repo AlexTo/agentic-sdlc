@@ -32,12 +32,19 @@ funcionam, escritos para o app de notas. Este passo os torna seus.
    | Tudo roda com `pnpm dev`, sem conta de cloud | II. Everything Runs Locally | Assim o CI do PR consegue rodar a suíte e2e e dar ao agent feedback real |
    | Os agents implementam na própria branch e PR, nunca rodam a stack local, e marcam como **(human)** as tasks que precisam dela | Development Workflow | O agent não tem Docker. O CI roda o que ele não consegue |
    | O CI do PR é o portão. Um agent nunca faz merge, push na `main`, edita workflows de CI ou enfraquece um teste | Development Workflow | O que mantém um agent na sua raia |
+   | Uma mudança no que o usuário vê segue o arquivo de regras de UI | VI. Repository Conventions | Assim os planos e as tasks conferem cada tela alterada, não só as que o review pega |
 
 2. **Troque os caminhos de pacote no `tasks-template.md`.** As tasks de teste dele nomeiam os pacotes
    deste repositório: `packages/notes-table/src/helpers/invariants/` e `@agentic-sdlc/e2e`. Aponte-as
    para os seus. Mantenha o resto do template como está: as regras de formato em **Read by
    automation**, o marcador **(human)**, os testes obrigatórios e a nota contra editar testes
    existentes são o que o workflow Agent Issues e o check `Tasks format` usam.
+
+   A tabela **UI Rules** do template de plano, a task de regras de UI por história do template de
+   tasks e a mesma regra em `.claude/skills/speckit-tasks/SKILL.md` apontam para
+   `packages/notes-website/AGENTS.md`. Aponte-as para o arquivo de regras da sua UI, e faça esse
+   arquivo crescer uma regra por vez, cada vez que o review pegar o mesmo erro duas vezes. Um projeto
+   sem UI pode remover as três.
 
 3. **Mantenha a linha de issue pai** no `spec-template.md`:
 

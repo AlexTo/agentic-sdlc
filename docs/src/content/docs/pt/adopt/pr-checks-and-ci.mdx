@@ -33,8 +33,10 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | `e2e` | O número de shards em `matrix.shard`, de acordo com a sua suíte. Um shard custa uns dois minutos antes do primeiro teste, então pare de adicioná-los quando os testes de cada um levarem mais ou menos isso |
    | `e2e-screenshots` | Nada, depois que o [passo 8](../local-stack-and-e2e/) estiver feito |
 
-   No `ci.yml`, apague o job `deploy_docs` e a permissão `pages: write` dele, a menos que você
-   publique um site de documentação a partir de `docs/`.
+   No `ci.yml`, apague o job `deploy_docs`, a permissão `pages: write` dele e o passo `Set the docs
+   site address`, a menos que você publique um site de documentação a partir de `docs/`. Se publicar,
+   esse passo faz o build dele para o endereço do GitHub Pages do seu repositório; defina as variáveis
+   de repositório `DOCS_SITE` e `DOCS_BASE_PATH` para um domínio próprio.
 
 3. **Mantenha o que deixa o agent rápido.** O passo `Check for mutations` no `ci.yml` (`git diff
    --exit-code` depois do build) pega arquivos gerados que o agent esqueceu de commitar. O job
@@ -69,7 +71,10 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 
 <Aside type="note">
 O `codecov/codecov-action` nos arquivos copiados precisa de um secret `CODECOV_TOKEN`. Remova o
-passo se você não usa o Codecov.
+passo se você não usa o Codecov. Se usa, mantenha o `exclude: .nx` dele: o uploader ignora o
+`.gitignore` e, sem isso, enviaria cobertura desatualizada do cache do Nx. O Agent CI Status também
+manda o agent de volta quando o check do Codecov falha, já que o Codecov reporta depois que o PR
+Checks passou.
 </Aside>
 
 Próximo: [7. Os workflows dos agents](../agent-workflows/).

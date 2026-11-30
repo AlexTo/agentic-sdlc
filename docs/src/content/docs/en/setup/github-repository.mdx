@@ -66,7 +66,7 @@ an approval, and comments limited to collaborators.
    | Branch protection on `main` | A pull request, one approval, stale approvals dismissed, and seven required checks: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
    | Workflow tokens read-only, and Actions may not open or approve pull requests | A workflow that could open a pull request could also approve one. Archive Specs pushes the branch that moves a finished spec to `specs/_archive/` and warns with a link that opens its pull request, filled in, for you to submit |
    | Interactions limited to collaborators, for six months | A fork of a public repository is public, and the agents read every comment on what they work on while holding a token that can push |
-   | GitHub Pages from Actions | CI's **Deploy Docs** job publishes this site |
+   | GitHub Pages from Actions | CI's **Deploy Docs** job publishes this site, built for your fork's own Pages address |
    | The repository variable `AGENT_APP_LOGIN`, set to the app's bot login, `<app-name>[bot]` | GitHub gives an app's reviews no association with the repository, so the glue sends the agent back on a Reviewer verdict only from people with write access and from the app this names |
 
    The protection leaves bypass allowed, so you, as the owner, can merge a pull request you

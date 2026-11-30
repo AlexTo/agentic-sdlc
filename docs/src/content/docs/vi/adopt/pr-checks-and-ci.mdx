@@ -33,8 +33,10 @@ Screenshots**, và **CI** trên `main`.
    | `e2e` | Số shard trong `matrix.shard`, cho hợp với bộ test của bạn. Mỗi shard tốn khoảng hai phút trước test đầu tiên, nên ngừng thêm khi test của mỗi shard chỉ mất chừng ấy thời gian |
    | `e2e-screenshots` | Không gì cả, khi [bước 8](../local-stack-and-e2e/) đã xong |
 
-   Trong `ci.yml`, xóa job `deploy_docs` và permission `pages: write` của nó, trừ khi bạn publish
-   một trang docs từ `docs/`.
+   Trong `ci.yml`, xóa job `deploy_docs`, permission `pages: write` của nó và bước `Set the docs
+   site address`, trừ khi bạn publish một trang docs từ `docs/`. Nếu có, bước đó build trang cho địa
+   chỉ GitHub Pages của repository bạn; đặt các biến repository `DOCS_SITE` và `DOCS_BASE_PATH` nếu
+   dùng tên miền riêng.
 
 3. **Giữ những gì giúp agent nhanh.** Bước `Check for mutations` trong `ci.yml` (`git diff
    --exit-code` sau khi build) bắt các file sinh ra mà agent quên commit. Job `playwright-cache` lưu
@@ -67,7 +69,9 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 
 <Aside type="note">
 `codecov/codecov-action` trong các file đã chép cần một secret `CODECOV_TOKEN`. Gỡ bước đó nếu bạn
-không dùng Codecov.
+không dùng Codecov. Nếu có dùng, hãy giữ `exclude: .nx` của nó: uploader bỏ qua `.gitignore`, và
+nếu không có nó sẽ gửi coverage cũ từ cache Nx. Agent CI Status cũng gửi agent quay lại khi một
+check Codecov thất bại, vì Codecov báo cáo sau khi PR Checks đã pass.
 </Aside>
 
 Tiếp theo: [7. Các agent workflow](../agent-workflows/).

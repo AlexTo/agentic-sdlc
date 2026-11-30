@@ -33,7 +33,9 @@ feedback reale senza credenziali cloud.
      - playwright.config.ts legge `E2E_SHARD` così la matrice della CI può dividere la suite, avvia `pnpm dev`, un worker, retry solo in CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, che salva le immagini caricate dal job `e2e` dei PR Checks
-       - table-invariants.ts un `test` Playwright che verifica gli invarianti dopo ogni scenario
+       - test.ts il `test` che ogni scenario prende, che unisce le due fixture qui sotto
+       - table-invariants.ts verifica gli invarianti dopo ogni scenario
+       - focus-guard.ts fa fallire uno scenario quando un'azione lascia il focus su `<body>`
    </FileTree>
 
    Ogni scenario crea i propri utenti e dati con nomi univoci, e nessuno azzera i dati locali, quindi
@@ -51,10 +53,16 @@ feedback reale senza credenziali cloud.
    violazioni, con uno unit test che lo viola. `packages/notes-table/README.md`, "Rules that span
    records", spiega passo passo come aggiungerne uno.
 
-   Gli scenari prendono `test` da `table-invariants.ts` invece che da `@playwright/test`. Dopo ognuno,
-   fa fallire lo scenario se la tabella ha una violazione che prima non aveva. Contano solo le
+   Gli scenari prendono `test` da `test.ts` invece che da `@playwright/test`. Dopo ognuno, fa
+   fallire lo scenario se la tabella ha una violazione che prima non aveva. Contano solo le
    violazioni *nuove*, quindi i vecchi dati locali non fanno mai fallire un'esecuzione, e `expect.poll`
    dà al lavoro in background (handler degli stream, ricalcoli) il tempo di mettersi in pari.
+
+   Lo stesso `test` fa fallire uno scenario quando un clic o la pressione di un tasto lascia il focus
+   su `<body>` una volta che la pagina si è assestata, come succede eliminando l'elemento che ha il
+   focus, a meno che la pagina non sposti il focus altrove. Lì un utente da tastiera o con screen
+   reader perde il segno. Per lasciar passare un caso noto mentre una issue lo traccia, annota il test
+   con `{ type: 'known-focus-loss', description: '#<issue> <button names>' }`.
 
 4. **Genera la mappa dei writer, e copia l'hook pre-push.** Esegui
    `pnpm nx run @your-scope/tooling-agent:entity-writers` e fai il commit dell'`entity-writers.json` che

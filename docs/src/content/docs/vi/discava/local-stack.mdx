@@ -53,7 +53,8 @@ chung. Các quy tắc giúp chúng an toàn khi chạy theo bất kỳ thứ t�
 chủ đề một file (curriculum, student activity, media, analytics, v.v.): "một khóa học có giảng viên", "số lượt hoạt động của học viên khớp với số học viên đã dùng mục
 đó", "thứ tự giữa các mục anh em là duy nhất", và hơn bốn mươi kiểm tra khác.
 
-Một fixture Playwright (`packages/e2e/src/helpers/table-invariants.ts`) chạy chúng **sau mỗi e2e
+Một fixture Playwright (`packages/e2e/src/helpers/table-invariants.ts`, được gộp vào `test` mà
+mọi kịch bản lấy từ `test.ts`) chạy chúng **sau mỗi e2e
 test**. Nó ghi lại các vi phạm đã tồn tại trước test và chỉ thất bại với vi phạm mới, nên dữ liệu
 local cũ không thể làm thất bại một lần chạy. Thông báo nêu tên invariant và bản ghi vi phạm. Một
 agent viết sai một bộ đếm sẽ phát hiện ra ngay trong test đã ghi nó, không phải ba tính năng sau.

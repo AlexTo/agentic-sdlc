@@ -33,7 +33,9 @@ Playwright スイート、PR に投稿されるスクリーンショット、そ
      - playwright.config.ts CI のマトリックスがスイートを分割できるように `E2E_SHARD` を読み、`pnpm dev` を起動し、ワーカーは 1 つ、リトライは CI でのみ
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`。PR Checks の `e2e` ジョブがアップロードする画像を保存する
-       - table-invariants.ts シナリオのたびに invariant をチェックする Playwright の `test`
+       - test.ts すべてのシナリオが取得する `test`。下の二つの fixture をまとめたもの
+       - table-invariants.ts シナリオのたびに invariant をチェックする
+       - focus-guard.ts 操作がフォーカスを `<body>` に残したときにシナリオを失敗させる
    </FileTree>
 
    各シナリオは自分のユーザーと一意な名前のデータを作り、どのシナリオもローカルのデータをリセットしないので、
@@ -49,10 +51,15 @@ Playwright スイート、PR に投稿されるスクリーンショット、そ
    違反を返すチェックを書き、それを破るユニットテストも書きます。`packages/notes-table/README.md` の
    「Rules that span records」で、追加の手順を説明しています。
 
-   シナリオは `@playwright/test` ではなく `table-invariants.ts` から `test` を取得します。各シナリオの後、
+   シナリオは `@playwright/test` ではなく `test.ts` から `test` を取得します。各シナリオの後、
    以前にはなかった違反がテーブルにあれば、そのシナリオを失敗させます。数えるのは *新しい* 違反だけなので、
    古いローカルデータが原因で失敗することはなく、`expect.poll` はバックグラウンドの処理（ストリームハンドラー、再計算）が
    追いつくまでの時間を与えます。
+
+   同じ `test` は、クリックやキー操作の後、ページが落ち着いた時点でフォーカスが `<body>` に残っていると、
+   シナリオを失敗させます。フォーカスされている項目を削除すると、ページがフォーカスを移さない限りそうなります。
+   キーボードやスクリーンリーダーの利用者は、そこで自分の位置を見失います。issue で追跡している既知のケースを通すには、
+   テストに `{ type: 'known-focus-loss', description: '#<issue> <button names>' }` の annotation を付けます。
 
 4. **書き込み元マップを生成し、pre-push フックをコピーします。**
    `pnpm nx run @your-scope/tooling-agent:entity-writers` を実行し、それが書き出す `entity-writers.json` をコミットします。

@@ -66,7 +66,7 @@ label, 검사가 초록색이고 승인을 받은 pull request만 받는 `main` 
    | `main`의 branch protection | pull request, 승인 1개, 오래된 승인 무효화, 그리고 필수 검사 일곱 개: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
    | workflow 토큰은 읽기 전용이고, Actions는 pull request를 열거나 승인할 수 없음 | pull request를 열 수 있는 workflow는 승인도 할 수 있습니다. Archive Specs는 완료된 spec을 `specs/_archive/`로 옮기는 브랜치를 push하고, 내용이 채워진 pull request를 여는 링크와 함께 경고를 남기므로, 여러분이 제출하면 됩니다 |
    | 6개월 동안 상호작용을 collaborator로 제한 | 공개 저장소의 fork는 공개이고, 에이전트는 push할 수 있는 토큰을 가진 채로 자신이 작업하는 것의 모든 댓글을 읽습니다 |
-   | Actions에서 GitHub Pages 게시 | CI의 **Deploy Docs** job이 이 사이트를 게시합니다 |
+   | Actions에서 GitHub Pages 게시 | CI의 **Deploy Docs** job이 여러분 fork 자신의 Pages 주소에 맞게 build한 이 사이트를 게시합니다 |
    | repository 변수 `AGENT_APP_LOGIN`을 앱의 bot 로그인 `<app-name>[bot]`으로 설정 | GitHub는 앱의 리뷰에 저장소와의 association을 주지 않으므로, glue는 write 권한이 있는 사람과 이 변수가 지정한 앱의 리뷰어 판정에서만 에이전트를 되돌려 보냅니다 |
 
    이 보호는 우회를 허용해 두므로, 소유자인 여러분이 spec PR처럼 직접 연 pull request를 merge할 수

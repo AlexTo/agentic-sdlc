@@ -33,8 +33,10 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | `e2e` | `matrix.shard` のシャード数を自分のテストスイートに合わせる。1 つのシャードは最初のテストまでに約 2 分かかるので、各シャードのテストがそれくらいの時間になったら追加をやめる |
    | `e2e-screenshots` | [ステップ 8](../local-stack-and-e2e/) を終えたら、何もない |
 
-   `ci.yml` では、`docs/` からドキュメントサイトを公開するのでなければ、`deploy_docs` ジョブとその
-   `pages: write` 権限を削除します。
+   `ci.yml` では、`docs/` からドキュメントサイトを公開するのでなければ、`deploy_docs` ジョブ、その
+   `pages: write` 権限、`Set the docs site address` ステップを削除します。公開する場合、そのステップは
+   リポジトリの GitHub Pages のアドレスに合わせてサイトをビルドします。カスタムドメインを使うなら、
+   リポジトリ変数 `DOCS_SITE` と `DOCS_BASE_PATH` を設定してください。
 
 3. **エージェントを速く保つものは残します。** `ci.yml` の `Check for mutations` ステップ（build の後の `git diff
    --exit-code`）は、エージェントがコミットし忘れた生成ファイルを見つけます。`playwright-cache` ジョブは
@@ -66,7 +68,9 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 
 <Aside type="note">
 コピーしたファイルの `codecov/codecov-action` には `CODECOV_TOKEN` シークレットが必要です。Codecov を
-使わないなら、そのステップを削除してください。
+使わないなら、そのステップを削除してください。使う場合は、その `exclude: .nx` を残してください。アップローダーは
+`.gitignore` を無視するので、それがないと Nx のキャッシュにある古いカバレッジを送ってしまいます。また、Codecov は
+PR Checks が通った後に結果を報告するので、Agent CI Status は Codecov のチェックが失敗したときにもエージェントを差し戻します。
 </Aside>
 
 次へ: [7. エージェントの workflow](../agent-workflows/)。

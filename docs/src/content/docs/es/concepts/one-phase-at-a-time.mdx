@@ -21,7 +21,7 @@ i2: "issue 2\nsiguiente fase" {shape: page}
 p2: PR 2
 i3: "issue 3\núltima fase" {shape: page}
 p3: PR 3
-done: no se abre nada
+done: "issue padre cerrada,\no sus tareas (human) listadas"
 
 spec -> i1: merge
 i1 -> p1
@@ -73,7 +73,7 @@ Cualquier otro merge se ignora, incluso uno que edite `specs/`. Los propios PR d
 
 | Situación | Qué ocurre |
 | --- | --- |
-| Todas las tareas de agente están marcadas | No se abre nada. La feature está terminada. Las tareas **(human)** que haya quedan para el revisor |
+| Todas las tareas de agente están marcadas | No se abre nada. La feature está terminada: Agent Issues cierra su issue padre o, mientras haya tareas **(human)** sin marcar, las lista en ella y la cierra cuando estén marcadas y se ejecute el workflow a mano |
 | El PR fusionado no marcó todas sus tareas | La siguiente issue de ese grupo ya existe, así que no se abre un duplicado. El PR fusionado recibe un comentario que lista los IDs de las tareas sin marcar |
 | `tasks.md` no tiene el formato esperado | La ejecución falla en lugar de darle al agente las tareas equivocadas. Normalmente el PR check Tasks format lo detiene antes |
 | El PR de la spec se fusionó sin `spec-ready` | No se abre nada. Añade la label al PR fusionado y arranca |

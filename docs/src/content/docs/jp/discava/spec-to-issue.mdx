@@ -40,7 +40,7 @@ folder: spec フォルダーを探す
 valid: "tasks.md は有効?" {shape: diamond}
 fail: 実行を失敗させる
 next: "エージェントのタスクが\n残る次のグループは?" {shape: diamond}
-done: 完了
+done: "親 issue を閉じる、\nまたはその (human) タスクを列挙"
 exists: "その issue は\nすでにある?" {shape: diamond}
 stalled: PR にコメント
 open: issue を開く {shape: page}
@@ -67,7 +67,8 @@ exists -> open: いいえ
    実行を失敗させます。
 4. **フェーズをグループ化** (`tasks.ts`): 最初の `User Story` フェーズまで (それを含む) のすべて、
    その後は後続の各フェーズを単独で。
-5. **次のグループを選ぶ**: **(human)** ではない未チェックのタスクがある最初のグループ。
+5. **次のグループを選ぶ**: **(human)** ではない未チェックのタスクがある最初のグループ。それがなければ、
+   その spec でのエージェントの作業は完了です。ステップ 9 を参照してください。
 6. **既存の issue を確認。** すべての issue 本文は
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->` のようなマーカーで始まります。このグループの
    issue がすでにある (open でも closed でも) 場合、スクリプトは新しい issue を開きません。マーカーが有効なのは、
@@ -81,7 +82,14 @@ exists -> open: いいえ
 8. **ロックしてから、ラベルを付ける** (`helpers/conversation-lock.ts`)。issue はロックされるので、
    開発担当エージェントが読むものにコメントできるのは書き込み権限のある人だけになり、その後にはじめて
    `openhands` ラベルが付きます。ロックに失敗した場合、ラベルは付かず、実行は失敗して、手動でロックして
-   ラベルを付けるべき issue の名前を示します。
+   ラベルを付けるべき issue の名前を示します。issue は spec の親 issue にも sub-issue としてリンクされるので、
+   親 issue に機能の進み具合が表示されます。
+9. **親 issue を仕上げる** (`parent.ts`)。エージェントの PR は `Refs #<parent>` としか書かないので、ほかに親 issue を
+   閉じるものはありません。エージェントのタスクが残るグループがなくなると、スクリプトは親 issue を閉じます。
+   **(human)** タスクが未チェックのまま残っている間は、それらの ID を親 issue に一度だけコメントして、open のままにします。
+   それらにチェックを付け、その spec フォルダーを指定してワークフローを手動で実行すると、親 issue が閉じます。
+   Discava は、完了した spec の親 issue が open のまま残されていたため、11 月 29 日にこれを追加しました
+   ([#1327](https://github.com/AlexTo/discava/pull/1327))。
 
 ## 開かれる issue
 

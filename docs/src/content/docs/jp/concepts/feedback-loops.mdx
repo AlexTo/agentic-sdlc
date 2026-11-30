@@ -18,6 +18,7 @@ direction: right
 
 pr: 開発担当エージェントが push {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: レビュー担当エージェント
 you: 人間のレビュー
 
@@ -33,6 +34,8 @@ worker: "issue-to-PR ワーカー\n(次のポーリング)"
 pr -> checks
 checks -> review: すべて完了
 checks -> actions.ci: 失敗
+checks -> codecov: カバレッジ
+codecov -> actions.ci: 失敗
 review -> actions.rv: changes requested
 review -> you: 承認
 actions.ci -> status: ci-fix-N
@@ -43,7 +46,7 @@ worker -> pr: 同じ PR を修正
 
 | | CI ループ | レビューループ |
 | --- | --- | --- |
-| トリガー | PR Checks ワークフローが `failure` または `timed_out` で終了 | レビュー担当エージェントが書いた PR のレビューが `🔄 CHANGES REQUESTED` で終わる |
+| トリガー | PR Checks ワークフローが `failure` または `timed_out` で終了、または Codecov のチェックが失敗 | レビュー担当エージェントが書いた PR のレビューが `🔄 CHANGES REQUESTED` で終わる |
 | ワークフロー | Agent CI Status | Agent Review Status |
 | カウンターのラベル | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | 諦めるとき | `ci-fix-exhausted` とコメント | `review-fix-exhausted` とコメント |

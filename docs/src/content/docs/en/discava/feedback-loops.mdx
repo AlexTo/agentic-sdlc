@@ -15,13 +15,28 @@ the OpenHands worker already acts on: a commit status named `software-factory/re
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml` runs on `workflow_run`, when **PR Checks** completes with
-`failure` or `timed_out` for a pull request on an `openhands/` branch. It checks out the
-default branch and runs `agent-ci-status`. The steps both workflows share are in one reusable
+`failure` or `timed_out` for a pull request on an `openhands/` branch, and on `check_run`, when
+Codecov's own check fails on one. It checks out the default branch and runs `agent-ci-status`. The steps both workflows share are in one reusable
 workflow, `agent-status.yml`. Each caller keeps its own trigger, condition, concurrency group and
 permissions.
 
 `workflow_run` matters. It runs in the context of the default branch, with a token that can write,
 even though PR Checks ran on the PR's code with a read-only token.
+
+The `check_run` trigger is there because Codecov reports coverage as a check run of its own, after
+PR Checks has already passed, so a coverage failure never failed the workflow run. Until 29
+November ([#1332](https://github.com/AlexTo/discava/pull/1332)) a red `codecov/patch` went
+unanswered. Two details came with it:
+
+- **The concurrency group is on the job, not the workflow.** Every check run that finishes, on any
+  branch, starts the workflow, and its `if` skips it. A skipped run holding a workflow-level group
+  would replace a pending run that counts.
+- **One commit, one attempt.** A commit already sent back is not sent back again, so a PR Checks
+  failure and a Codecov failure on the same commit use one attempt.
+
+Codecov's uploader ignores `.gitignore`, so both upload steps pass `exclude: .nx`. Without it, the
+uploader sent the `lcov.info` of every cached run in the Nx cache, whose stale line numbers counted
+as misses.
 
 The script (`src/agent-ci/`):
 
@@ -30,7 +45,9 @@ The script (`src/agent-ci/`):
    `openhands/issue-<n>`, so a fix PR the Tester opened on `openhands/test-fix-<n>` showed no sign
    of its failing checks.
 2. Finds the open PR, its labels and current head, and the statuses on the run's commit.
-3. Lists the jobs that failed, such as `E2E tests (3/4)` and `Checks (lint)`.
+3. Lists the jobs that failed, such as `E2E tests (3/4)` and `Checks (lint)`. For Codecov, it
+   names the check with Codecov's summary, such as `codecov/patch (60.00% of diff hit (target
+   80.00%))`, and links Codecov's report, which names the uncovered lines.
 4. Calls `planCi()`, which returns `ignore`, `send-back` or `give-up`.
 5. For `send-back`: adds `ci-fix-<n>`, then posts the status with the failed jobs in the
    description and the run as its link.

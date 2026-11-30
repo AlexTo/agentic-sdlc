@@ -15,13 +15,29 @@ hiệu duy nhất mà worker OpenHands vốn đã hành động theo: một comm
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml` chạy khi có `workflow_run`, khi **PR Checks** hoàn tất với
-`failure` hoặc `timed_out` cho một pull request trên nhánh `openhands/`. Nó checkout nhánh mặc
+`failure` hoặc `timed_out` cho một pull request trên nhánh `openhands/`, và khi có `check_run`,
+khi check riêng của Codecov thất bại trên một pull request như vậy. Nó checkout nhánh mặc
 định và chạy `agent-ci-status`. Các bước mà cả hai workflow dùng chung nằm trong một reusable
 workflow, `agent-status.yml`. Mỗi workflow gọi nó giữ trigger, điều kiện, nhóm concurrency và
 permission riêng.
 
 `workflow_run` là điểm mấu chốt. Nó chạy trong context của nhánh mặc định, với một token có quyền
 ghi, dù PR Checks đã chạy trên code của PR với một token chỉ đọc.
+
+Trigger `check_run` có mặt vì Codecov báo cáo coverage bằng một check run riêng, sau khi PR Checks
+đã pass, nên một lỗi coverage không bao giờ làm thất bại lần chạy workflow. Cho đến ngày 29 tháng 11
+([#1332](https://github.com/AlexTo/discava/pull/1332)), một `codecov/patch` đỏ không được ai đáp lại.
+Hai chi tiết đi kèm với nó:
+
+- **Nhóm concurrency nằm trên job, không phải trên workflow.** Mỗi check run kết thúc, trên bất kỳ
+  nhánh nào, đều khởi động workflow, và `if` của nó bỏ qua lần chạy đó. Một lần chạy bị bỏ qua mà
+  giữ một nhóm ở cấp workflow sẽ thay thế một lần chạy đang chờ có tính.
+- **Một commit, một lần thử.** Một commit đã được gửi quay lại thì không được gửi lại nữa, nên một
+  lỗi PR Checks và một lỗi Codecov trên cùng commit chỉ dùng một lần thử.
+
+Uploader của Codecov bỏ qua `.gitignore`, nên cả hai bước upload đều truyền `exclude: .nx`. Không có
+nó, uploader đã gửi `lcov.info` của mọi lần chạy được cache trong cache Nx, với số dòng cũ bị tính
+là dòng không được cover.
 
 Script (`src/agent-ci/`):
 
@@ -30,7 +46,9 @@ Script (`src/agent-ci/`):
    `openhands/issue-<n>`, nên một PR sửa lỗi mà Tester mở trên `openhands/test-fix-<n>` không hề cho
    thấy các check thất bại của nó.
 2. Tìm PR đang mở, các label và head hiện tại của nó, và các status trên commit của lần chạy.
-3. Liệt kê các job thất bại, như `E2E tests (3/4)` và `Checks (lint)`.
+3. Liệt kê các job thất bại, như `E2E tests (3/4)` và `Checks (lint)`. Với Codecov, nó nêu tên
+   check kèm phần tóm tắt của Codecov, như `codecov/patch (60.00% of diff hit (target
+   80.00%))`, và liên kết tới báo cáo của Codecov, nơi nêu các dòng chưa được cover.
 4. Gọi `planCi()`, trả về `ignore`, `send-back` hoặc `give-up`.
 5. Với `send-back`: thêm `ci-fix-<n>`, rồi đăng status với các job thất bại trong phần mô tả và lần
    chạy làm liên kết.

@@ -16,6 +16,7 @@ CI Status transforma em uma tentativa de correção, então ele também é a pri
 | `Tasks format` | `validate-tasks`, só quando um `tasks.md` ou o seu leitor mudou | Um `tasks.md` que o workflow Agent Issues leria errado (lacuna 5) |
 | `UI Screenshots` | `ui-screenshots` | Uma mudança de UI sem screenshots novos (lacuna 6) |
 | `Invariant coverage` | `invariant-coverage`, só quando mudou código que poderia escrever na tabela principal | Um novo writer de um registro compartilhado sem mudança nas invariantes. Veja [Stack local](../local-stack/#invariantes-depois-de-cada-teste) |
+| `Phone-width coverage` | `phone-width-coverage`, só quando as rotas de um portal, o cenário de largura de celular ou o check mudaram | Uma rota de portal sem um passo em `phone-width.e2e.ts`, e sem um motivo na lista de exceções do check |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`, em shards | Fluxos de usuário quebrados, invariantes quebradas, race conditions |
 | `E2E tests` | Junta os doze shards em um resultado | Dá à branch protection um nome estável, qualquer que seja o número de shards |
 | `E2E screenshots` | `screenshots-comment` | Lista as imagens no PR, e no resumo do job |
@@ -74,6 +75,27 @@ permissões dele, então o job pula o comentário com um notice em vez de falhar
 todo pull request de agent, e agora conta com um limite de interação no lugar disso (veja
 [Quem pode comentar](../post-merge-verify/#quem-pode-comentar)), então o comentário volta a ser publicado.
 
+## As regras de UI no CI
+
+Dois checks mantêm toda tela dentro das regras de UI dos portais (veja
+[Constitution e orientação](../constitution-and-guidance/#agentsmd)), além dos plugins do Biome que
+o `Checks (lint)` roda:
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325)). Ele lê o
+  `routeTree.gen.ts` gerado de cada portal e falha quando nenhum `page.goto` em
+  `packages/e2e/src/scenarios/phone-width.e2e.ts` abre uma rota. Esse cenário carrega os portais em
+  375px e confere que nada rola para o lado. Uma rota que não pode ter um passo vai para uma lista de
+  exceções ao lado do check, com o motivo e a issue que vai adicioná-lo.
+- **Um focus guard em todo cenário** ([#1319](https://github.com/AlexTo/discava/pull/1319)). Os
+  cenários pegam o `test` de `packages/e2e/src/helpers/test.ts`, que junta a fixture de invariantes
+  com um focus guard. Depois de um clique ou de uma tecla em algo focável, quando a página se
+  estabiliza, o foco não pode estar no `<body>`, onde um usuário de teclado ou de leitor de tela perde
+  o lugar onde estava. Um caso conhecido é liberado por uma anotação que nomeia a issue aberta dele e
+  os botões que ela cobre, então uma perda nova no mesmo cenário ainda falha.
+
+Os navegadores do e2e agora incluem o Firefox, para um cenário de zoom de texto: só o Firefox
+consegue definir o tamanho de fonte padrão que o zoom real só de texto muda.
+
 ## Mantendo tudo rápido
 
 O tempo dos checks é o tempo de feedback do agent: cada minuto que uma execução leva é somado a toda rodada de correção.
@@ -124,9 +146,11 @@ O `.github/workflows/ci.yml` roda o mesmo lint, test e build em todo push na `ma
 - **Check for mutations**: `git diff --exit-code` depois do build. Ele falha se o lint ou um sync
   generator mudou arquivos que não foram commitados.
 - **Trivy**: a varredura de vulnerabilidades e segredos. Veja [Deploy e segurança](../deploy-and-security/).
-- **Playwright cache**: salva o Chromium sob a chave que as execuções de PR procuram. Um PR só pode restaurar caches
+- **Playwright cache**: salva o Chromium e o Firefox sob a chave que as execuções de PR procuram. Um PR só pode restaurar caches
   da sua própria ref ou da `main`. Pelo mesmo motivo, os passos de lint, test e build salvam o cache do Nx
   a partir do qual começa a primeira execução de cada PR.
-- **Deploy Docs** no GitHub Pages, só se nenhum commit mais novo tiver entrado na `main` nesse meio-tempo.
+- **Deploy Docs** no GitHub Pages, só se nenhum commit mais novo tiver entrado na `main` nesse meio-tempo. O
+  passo de build define `DOCS_SITE` e `DOCS_BASE_PATH` a partir do repositório em que roda, então a
+  documentação de um fork é gerada para o próprio endereço do Pages do fork.
 
 Próximo: [Stack local](../local-stack/).

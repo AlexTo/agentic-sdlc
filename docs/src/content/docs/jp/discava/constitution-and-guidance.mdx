@@ -18,7 +18,7 @@ Discava のエージェントは、コードを書く前に 3 つの層の文章
 
 ## constitution
 
-`.specify/memory/constitution.md`、バージョン 1.2.1、2026 年 11 月 7 日に批准。8 つの原則があり、それぞれに
+`.specify/memory/constitution.md`、バージョン 1.3.0、2026 年 11 月 7 日に批准、最終改定は 11 月 29 日。8 つの原則があり、それぞれに
 短い根拠が付いています。エージェントにとって特に重要なものは次のとおりです。
 
 ### III. すべてがローカルで動く
@@ -55,6 +55,17 @@ Discava のエージェントは、コードを書く前に 3 つの層の文章
 
 このルールがないと、エージェントは用心のために、あらゆる変更に互換性のための shim を追加します。
 
+### VI. リポジトリの規約
+
+大部分は `AGENTS.md` が繰り返している規約です。バージョン 1.3.0 で、すべての plan に及ぶものが 1 つ加わりました。
+
+> A change to what a user sees meets the UI rules in `packages/websites/AGENTS.md`: the plan names
+> the shared components it uses, and each story that changes a portal or `packages/common/shadcn`
+> ends with a task to check its screens against that file.
+
+同じ改定で、英語のドキュメントの変更を同じ PR で翻訳するというルールは削除されました。Discava のドキュメントは
+現在英語だけで書かれ、ほかのロケールは足並みをそろえて更新されません。
+
 ### 開発ワークフローのセクション
 
 エージェントのために特別に書かれた部分です。
@@ -90,6 +101,22 @@ Discava のルートの `AGENTS.md` は約 110 行です。内容は次のとお
 Discava はポータルごとに監査と修正の spec を実行しました。それぞれの plan は、修正から得られるルールを
 `contracts/ui-rules.md` として下書きし、最後のユーザーストーリーでそれをこのファイルに書き込み、重複した記述を
 取り除きます。次に画面を作るエージェントは、監査の指摘を繰り返すのではなく、これらのルールから始めます。
+
+それらの監査の後に追加されたページもルールを破っていたので、Discava は 11 月 29 日に、このファイルを覚えておくべき
+文書ではなく、各段階の関門にしました。
+
+- **plan。** plan テンプレートに UI Rules の表があります。機能が関わる各ルールと、それを満たす共有コンポーネントです
+  ([#1321](https://github.com/AlexTo/discava/pull/1321))。
+- **タスク。** ポータルを変更する各ストーリーは、変更したすべての画面を 375px と 1440px で、すべての状態について、
+  キーボードだけで確認するタスクで終わります。`speckit-tasks` skill は、それが欠けているところに追加します。
+- **ガイダンス。** ルートの `AGENTS.md` には、このファイルがネストされていると書かれているので、ルートのファイルしか
+  読み込まないエージェントもまずそれを開かなければなりません。
+- **lint。** `biome-plugins/` にある Biome の GritQL プラグインが、繰り返し指摘されてきた問題、たとえば `Button` の
+  `disabled={isPending}` や JSX の中の `error.message` で lint を失敗させます
+  ([#1323](https://github.com/AlexTo/discava/pull/1323))。それぞれに成功と失敗の fixture があり、プラグインが入る前から
+  ルールを破っていたファイルは、直るまで `biome.json` に列挙されています。
+- **PR チェックと e2e。** ポータルのすべてのルートには phone-width シナリオのステップが必要で、どの操作もフォーカスを
+  `<body>` に残してはいけません。[PR のチェック](../pr-checks/#ci-での-ui-ルール) を参照してください。
 
 <Aside type="tip">
 Discava の `AGENTS.md` は、レビューで同じミスが 2 回見つかるたびに 1 行ずつ増えてきました。

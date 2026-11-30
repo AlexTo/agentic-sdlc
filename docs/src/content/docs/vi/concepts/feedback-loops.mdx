@@ -19,6 +19,7 @@ direction: right
 
 pr: agent Developer push {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: agent Reviewer
 you: người review
 
@@ -34,6 +35,8 @@ worker: "worker issue-to-PR\n(lần poll kế)"
 pr -> checks
 checks -> review: tất cả đã xong
 checks -> actions.ci: thất bại
+checks -> codecov: coverage
+codecov -> actions.ci: thất bại
 review -> actions.rv: changes requested
 review -> you: được duyệt
 actions.ci -> status: ci-fix-N
@@ -44,7 +47,7 @@ worker -> pr: sửa lại chính PR đó
 
 | | Vòng CI | Vòng review |
 | --- | --- | --- |
-| Kích hoạt bởi | Workflow PR Checks kết thúc với `failure` hoặc `timed_out` | Một review trên PR do agent Reviewer viết, kết thúc bằng `🔄 CHANGES REQUESTED` |
+| Kích hoạt bởi | Workflow PR Checks kết thúc với `failure` hoặc `timed_out`, hoặc check của Codecov thất bại | Một review trên PR do agent Reviewer viết, kết thúc bằng `🔄 CHANGES REQUESTED` |
 | Workflow | Agent CI Status | Agent Review Status |
 | Label bộ đếm | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | Khi nào bỏ cuộc | `ci-fix-exhausted`, kèm một comment | `review-fix-exhausted`, kèm một comment |

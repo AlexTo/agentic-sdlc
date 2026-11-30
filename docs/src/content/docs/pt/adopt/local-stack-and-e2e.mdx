@@ -34,7 +34,9 @@ real sem credenciais de cloud.
      - playwright.config.ts lê `E2E_SHARD` para que a matriz do CI possa dividir a suíte, inicia o `pnpm dev`, um worker, retries só no CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, que salva as imagens que o job `e2e` do PR Checks faz upload
-       - table-invariants.ts um `test` do Playwright que verifica invariantes depois de cada cenário
+       - test.ts o `test` que todo cenário usa, juntando as duas fixtures abaixo
+       - table-invariants.ts verifica os invariantes depois de cada cenário
+       - focus-guard.ts faz um cenário falhar quando uma ação deixa o foco no `<body>`
    </FileTree>
 
    Cada cenário cria seus próprios usuários e dados com nomes únicos, e nenhum reseta os dados
@@ -52,10 +54,16 @@ real sem credenciais de cloud.
    violações, com um teste unitário que a quebra. O `packages/notes-table/README.md`, em "Rules that
    span records", mostra passo a passo como adicionar uma.
 
-   Os cenários pegam o `test` de `table-invariants.ts` em vez de `@playwright/test`. Depois de cada
-   um, ele faz o cenário falhar se a tabela tiver uma violação que não tinha antes. Só violações
-   *novas* contam, então dados locais antigos nunca fazem uma execução falhar, e o `expect.poll` dá
-   tempo para o trabalho em segundo plano (handlers de stream, recálculos) alcançar.
+   Os cenários pegam o `test` de `test.ts` em vez de `@playwright/test`. Depois de cada um, ele faz
+   o cenário falhar se a tabela tiver uma violação que não tinha antes. Só violações *novas* contam,
+   então dados locais antigos nunca fazem uma execução falhar, e o `expect.poll` dá tempo para o
+   trabalho em segundo plano (handlers de stream, recálculos) alcançar.
+
+   O mesmo `test` faz um cenário falhar quando um clique ou uma tecla deixa o foco no `<body>` depois
+   que a página se estabiliza, como acontece ao excluir o item em foco, a menos que a página mova o
+   foco adiante. Ali um usuário de teclado ou de leitor de tela perde o lugar onde estava. Para deixar
+   passar um caso conhecido enquanto uma issue o acompanha, anote o teste com
+   `{ type: 'known-focus-loss', description: '#<issue> <button names>' }`.
 
 4. **Gere o mapa de writers e copie o hook de pre-push.** Rode
    `pnpm nx run @your-scope/tooling-agent:entity-writers` e faça commit do `entity-writers.json` que

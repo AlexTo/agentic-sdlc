@@ -31,12 +31,18 @@ Speckit のテンプレート。
    | すべてがクラウドアカウントなしで `pnpm dev` の下で動く | II. Everything Runs Locally | それによって PR の CI で e2e スイートを実行し、エージェントに本当のフィードバックを返せる |
    | エージェントは自分のブランチと PR で実装し、ローカルスタックを決して実行せず、それが必要なタスクには **(human)** を付ける | Development Workflow | エージェントには Docker がない。エージェントが実行できないものは CI が実行する |
    | PR の CI が関門である。エージェントは決してマージせず、`main` に push せず、CI の workflow を編集せず、テストを弱めない | Development Workflow | エージェントを自分の持ち場にとどめるもの |
+   | ユーザーが目にするものへの変更は UI ルールのファイルを満たす | VI. Repository Conventions | それによって plan と task が、レビューで見つかる画面だけでなく、変更したすべての画面を確認する |
 
 2. **`tasks-template.md` のパッケージのパスを変更します。** そのテストタスクは、このリポジトリのパッケージ
    `packages/notes-table/src/helpers/invariants/` と `@agentic-sdlc/e2e` を指しています。自分のものに向けてください。
    テンプレートの残りはそのままにします。**Read by automation** の下のフォーマットのルール、**(human)** の印、
    必須のテスト、既存のテストを編集しないようにという注記は、Agent Issues workflow と `Tasks format` チェックが
    頼りにしているものです。
+
+   plan テンプレートの **UI Rules** の表、tasks テンプレートのストーリーごとの UI ルールのタスク、
+   そして `.claude/skills/speckit-tasks/SKILL.md` の同じルールは、`packages/notes-website/AGENTS.md` を指しています。
+   自分の UI のルールファイルに向けてください。そのファイルには、レビューが同じ誤りを二度見つけるたびに、
+   ルールを一つずつ加えて育てていきます。UI のないプロジェクトは三つとも削除できます。
 
 3. `spec-template.md` の **親 issue の行を残します**。
 

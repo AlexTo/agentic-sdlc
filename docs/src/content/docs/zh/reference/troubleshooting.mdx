@@ -26,6 +26,7 @@ sidebar:
 | 智能体修订后，没有任何东西评审新的 head | 智能体没有重新加上 `openhands-review` | 手动重新加上 |
 | push 被拒绝：`refusing to allow a GitHub App to create or update workflow` | app 缺少 **Workflows** 写权限，而分支改动了 `.github/workflows/`（常常是因为合并了 `main`） | 在 app 的设置中授予该权限，并在安装上接受新权限。下一次轮询会重试。使用 personal access token 时，消息中写的是 token，token 需要 `workflow` scope |
 | 所有自动化都失败：`The GitHub credential GITHUB_PERSONAL_ACCESS_TOKEN is unavailable`，或 `401 Bad credentials` | secret 不存在，或者存的是超过一小时的 app token | 用 `pnpm agent-canvas` 启动 Agent Canvas 并让它一直运行：它每 45 分钟替换一次 token，并在日志中记录它存入的每一个 token。把 Agent Canvas 作为服务运行？检查运行 `pnpm agent-canvas --once` 的 timer |
+| spec 的父 issue 在最后一个 PR 合并后仍然打开 | 它的 `tasks.md` 中有未勾选的 (human) 任务；Agent Issues 已在父 issue 上列出它们 | 完成并勾选它们，然后用这个 spec 文件夹手动运行 Agent Issues |
 | `ci-fix-exhausted` | 五次修复都没能收敛 | 阅读最后一次失败。通常是 spec 或计划有歧义。修正它，移除标签，重新运行 |
 
 ## 评审

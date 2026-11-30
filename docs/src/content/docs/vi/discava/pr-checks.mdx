@@ -16,6 +16,7 @@ CI Status biến thành một lượt fix-up, nên nó cũng là nguồn phản 
 | `Tasks format` | `validate-tasks`, chỉ khi một `tasks.md` hoặc bộ đọc của nó thay đổi | Một `tasks.md` mà workflow Agent Issues sẽ đọc sai (khoảng trống 5) |
 | `UI Screenshots` | `ui-screenshots` | Một thay đổi UI không có ảnh chụp màn hình mới (khoảng trống 6) |
 | `Invariant coverage` | `invariant-coverage`, chỉ khi code có thể ghi vào bảng chính thay đổi | Một writer mới của một bản ghi dùng chung mà không có thay đổi nào ở các invariant. Xem [Local stack](../local-stack/#invariant-sau-mỗi-test) |
+| `Phone-width coverage` | `phone-width-coverage`, chỉ khi các route của một cổng, kịch bản phone-width hoặc chính check đó thay đổi | Một route của cổng không có bước nào trong `phone-width.e2e.ts`, và không có lý do nào cho nó trong allow list của check |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`, chia shard | Luồng người dùng hỏng, invariant bị phá, race condition |
 | `E2E tests` | Gom mười hai shard thành một kết quả | Cho branch protection một tên ổn định, bất kể số shard |
 | `E2E screenshots` | `screenshots-comment` | Liệt kê các ảnh trên PR, và trong job summary |
@@ -74,6 +75,27 @@ permission của nó, nên job bỏ qua comment kèm một notice thay vì thấ
 pull request của agent, và giờ dựa vào một interaction limit thay thế (xem
 [Ai có thể comment](../post-merge-verify/#ai-có-thể-comment)), nên comment lại được đăng.
 
+## Quy tắc UI trong CI
+
+Hai check giữ mọi màn hình theo quy tắc UI của các cổng (xem
+[Constitution và hướng dẫn](../constitution-and-guidance/#agentsmd)), bên cạnh các plugin Biome mà
+`Checks (lint)` chạy:
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325)). Nó đọc
+  `routeTree.gen.ts` được sinh ra của mỗi cổng và thất bại khi không có `page.goto` nào trong
+  `packages/e2e/src/scenarios/phone-width.e2e.ts` mở một route. Kịch bản đó tải các cổng ở 375px
+  và kiểm tra rằng không có gì cuộn ngang. Một route không thể có bước nào thì được đưa vào một
+  allow list cạnh check, kèm lý do và issue sẽ thêm bước cho nó.
+- **Một focus guard trong mọi kịch bản** ([#1319](https://github.com/AlexTo/discava/pull/1319)).
+  Các kịch bản lấy `test` từ `packages/e2e/src/helpers/test.ts`, file gộp fixture invariant với một
+  focus guard. Sau một cú click hay một lần nhấn phím trên thứ gì đó có thể focus, khi trang đã ổn
+  định, focus không được nằm trên `<body>`, nơi người dùng bàn phím hay trình đọc màn hình mất vị
+  trí của mình. Một trường hợp đã biết được miễn bằng một annotation nêu issue đang mở của nó và các
+  nút mà nó bao gồm, nên một lần mất focus mới trong cùng kịch bản vẫn thất bại.
+
+Các trình duyệt e2e giờ có thêm Firefox, cho một kịch bản text-zoom: chỉ Firefox mới đặt được cỡ
+chữ mặc định mà tính năng zoom chỉ-chữ thật sự thay đổi.
+
 ## Giữ cho nhanh
 
 Thời gian chạy check là thời gian phản hồi của agent: mỗi phút một lần chạy tốn được cộng vào mọi
@@ -123,9 +145,11 @@ kịp bắt đầu sẽ khiến agent mất một lượt thử.
 - **Check for mutations**: `git diff --exit-code` sau khi build. Nó thất bại nếu lint hoặc một sync
   generator đã thay đổi file chưa được commit.
 - **Trivy**: quét lỗ hổng và secret. Xem [Deploy và bảo mật](../deploy-and-security/).
-- **Playwright cache**: lưu Chromium dưới key mà các lần chạy PR tìm. Một PR chỉ có thể khôi phục
+- **Playwright cache**: lưu Chromium và Firefox dưới key mà các lần chạy PR tìm. Một PR chỉ có thể khôi phục
   cache từ ref của chính nó hoặc `main`. Cũng vì lý do đó, các bước lint, test và build lưu Nx cache
   mà lần chạy đầu tiên của mỗi PR bắt đầu từ đó.
-- **Deploy Docs** lên GitHub Pages, chỉ khi không có commit mới hơn đã vào `main` trong lúc đó.
+- **Deploy Docs** lên GitHub Pages, chỉ khi không có commit mới hơn đã vào `main` trong lúc đó. Bước
+  build đặt `DOCS_SITE` và `DOCS_BASE_PATH` từ repository mà nó chạy trong đó, nên docs của một fork
+  được build cho địa chỉ Pages của chính fork đó.
 
 Tiếp theo: [Local stack](../local-stack/).

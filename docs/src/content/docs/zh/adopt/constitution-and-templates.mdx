@@ -27,8 +27,11 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | 一切都在 `pnpm dev` 下运行，不需要云账号 | II. Everything Runs Locally | 这样 PR CI 才能运行 e2e 套件，给智能体真实的反馈 |
    | 智能体在自己的分支和 PR 上实现，从不运行本地环境，并把需要本地环境的任务标为 **(human)** | Development Workflow | 智能体没有 Docker。它运行不了的，由 CI 运行 |
    | PR CI 是关口。智能体从不合并、从不推送到 `main`、从不编辑 CI workflow，也从不削弱测试 | Development Workflow | 这是让智能体守在自己职责范围内的东西 |
+   | 改动用户所见内容时，要符合 UI 规则文件 | VI. Repository Conventions | 这样计划和任务会检查每个改动过的界面，而不只是评审发现的那些 |
 
 2. **修改 `tasks-template.md` 中的包路径。** 它的测试任务写的是这个仓库的包：`packages/notes-table/src/helpers/invariants/` 和 `@agentic-sdlc/e2e`。把它们改成你的包。模板的其余部分保持原样：**Read by automation** 下的格式规则、**(human)** 标记、必需的测试，以及禁止编辑已有测试的说明，都是 Agent Issues workflow 和 `Tasks format` 检查所依赖的。
+
+   计划模板的 **UI Rules** 表、任务模板中每个用户故事的 UI 规则任务，以及 `.claude/skills/speckit-tasks/SKILL.md` 中的同一条规则，都指向 `packages/notes-website/AGENTS.md`。把它们改成指向你的 UI 规则文件，并且每当评审第二次发现同一个错误时，就给这个文件加一条规则。没有 UI 的项目可以把这三处都删掉。
 
 3. 在 `spec-template.md` 中**保留父 issue 行**：
 

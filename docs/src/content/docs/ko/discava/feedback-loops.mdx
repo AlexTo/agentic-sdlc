@@ -14,12 +14,27 @@ PR의 head에 붙는, `failure` 상태의 `software-factory/review`라는 commit
 ## Agent CI Status
 
 `.github/workflows/agent-ci.yml`은 `openhands/` 브랜치의 pull request에 대해 **PR Checks**가 `failure` 또는
-`timed_out`으로 끝날 때 `workflow_run`으로 실행됩니다. 기본 브랜치를 checkout하고 `agent-ci-status`를 실행합니다.
+`timed_out`으로 끝날 때 `workflow_run`으로 실행되고, 그런 PR에서 Codecov 자체의 검사가 실패할 때 `check_run`으로
+실행됩니다. 기본 브랜치를 checkout하고 `agent-ci-status`를 실행합니다.
 두 workflow가 공유하는 단계는 재사용 가능한 workflow 하나, `agent-status.yml`에 있습니다. 호출하는 각 workflow는
 자체 트리거, 조건, concurrency 그룹, 권한을 유지합니다.
 
 `workflow_run`이 중요합니다. PR Checks는 읽기 전용 토큰으로 PR의 코드에서 실행되었더라도, 이것은 쓰기 권한이 있는
 토큰과 함께 기본 브랜치의 컨텍스트에서 실행됩니다.
+
+`check_run` 트리거가 있는 이유는, Codecov가 PR Checks가 이미 통과한 뒤에 커버리지를 자체 check run으로 보고하므로
+커버리지 실패가 workflow 실행을 실패시킨 적이 없었기 때문입니다. 11월 29일
+([#1332](https://github.com/AlexTo/discava/pull/1332))까지는 빨간 `codecov/patch`에 아무도 응답하지 않았습니다.
+여기에 두 가지 세부 사항이 따라왔습니다.
+
+- **concurrency 그룹은 workflow가 아니라 job에 둡니다.** 어느 브랜치에서든 끝나는 모든 check run이 workflow를
+  시작하고, 그 `if`가 실행을 건너뜁니다. 건너뛴 실행이 workflow 수준의 그룹을 잡고 있으면, 의미 있는 대기 중인
+  실행을 대체해 버립니다.
+- **커밋 하나에 시도 한 번.** 이미 돌려보낸 커밋은 다시 돌려보내지 않으므로, 같은 커밋의 PR Checks 실패와
+  Codecov 실패는 시도 한 번을 씁니다.
+
+Codecov의 uploader는 `.gitignore`를 무시하므로, 두 업로드 step 모두 `exclude: .nx`를 넘깁니다. 이것이 없으면
+uploader가 Nx 캐시에 있는 모든 캐시된 실행의 `lcov.info`를 보냈고, 그 오래된 줄 번호가 누락으로 계산되었습니다.
 
 스크립트(`src/agent-ci/`)는 다음을 합니다.
 
@@ -27,7 +42,9 @@ PR의 head에 붙는, `failure` 상태의 `software-factory/review`라는 commit
    이름은 PR 작성자에게서 옵니다. 11월 22일까지는 `openhands/issue-<n>`만 일치했기 때문에, 테스터가
    `openhands/test-fix-<n>`에 연 수정 PR은 검사가 실패해도 아무 표시가 나타나지 않았습니다.
 2. 열린 PR, 그 label과 현재 head, 그리고 실행된 커밋의 상태를 찾습니다.
-3. `E2E tests (3/4)`, `Checks (lint)`처럼 실패한 job을 나열합니다.
+3. `E2E tests (3/4)`, `Checks (lint)`처럼 실패한 job을 나열합니다. Codecov의 경우,
+   `codecov/patch (60.00% of diff hit (target 80.00%))`처럼 Codecov의 요약과 함께 검사 이름을 적고, 커버되지 않은
+   줄을 알려 주는 Codecov 보고서에 링크합니다.
 4. `planCi()`를 호출하며, 이는 `ignore`, `send-back`, `give-up` 중 하나를 반환합니다.
 5. `send-back`의 경우: `ci-fix-<n>`을 추가한 다음, 설명에 실패한 job을 넣고 링크로 실행을 건 상태를 게시합니다.
 6. `give-up`의 경우: `ci-fix-exhausted`를 추가하고 댓글을 답니다. 예를 들면 다음과 같습니다.

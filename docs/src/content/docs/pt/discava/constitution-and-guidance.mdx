@@ -18,7 +18,8 @@ diferente, e uma regra vive em exatamente uma delas.
 
 ## A constitution
 
-`.specify/memory/constitution.md`, versão 1.2.1, ratificada em 7 de novembro de 2026. Oito princípios, cada um
+`.specify/memory/constitution.md`, versão 1.3.0, ratificada em 7 de novembro de 2026 e emendada pela última vez em
+29 de novembro. Oito princípios, cada um
 com uma justificativa curta. Os que mais importam para os agents:
 
 ### III. Tudo roda localmente
@@ -55,6 +56,17 @@ verificada no momento do **plano**: ajustar as chaves depois significa migrar da
 > deprecated aliases or fallbacks for old data.
 
 Sem esta regra, os agents adicionam camadas de compatibilidade a toda mudança, por cautela.
+
+### VI. Convenções do repositório
+
+São sobretudo as convenções que o `AGENTS.md` repete. A versão 1.3.0 adicionou uma que chega a todo plano:
+
+> A change to what a user sees meets the UI rules in `packages/websites/AGENTS.md`: the plan names
+> the shared components it uses, and each story that changes a portal or `packages/common/shadcn`
+> ends with a task to check its screens against that file.
+
+A mesma emenda retirou a regra de que mudanças na documentação em inglês são traduzidas no mesmo PR:
+a documentação do Discava agora é escrita só em inglês, e os outros idiomas não são mantidos em dia.
 
 ### A seção do workflow de desenvolvimento
 
@@ -93,6 +105,24 @@ longo) e regras de layout, links, foco e erros, como "um botão cuja ação est�
 rascunha as regras que as correções ensinam como `contracts/ui-rules.md`, e a última user story
 dela as escreve nesse arquivo e tira o que foi dito duas vezes. O próximo agent a construir uma tela
 parte delas em vez de repetir os achados da auditoria.
+
+Páginas adicionadas depois dessas auditorias ainda quebravam as regras, então em 29 de novembro o
+Discava transformou o arquivo em um portão em cada etapa, em vez de um documento a ser lembrado:
+
+- **Plano.** O template de plano tem uma tabela UI Rules: cada regra que a feature toca, e o
+  componente compartilhado que a atende ([#1321](https://github.com/AlexTo/discava/pull/1321)).
+- **Tarefas.** Cada história que muda um portal termina com uma tarefa para conferir cada tela
+  alterada em 375px e 1440px, em todos os estados, só pelo teclado. A skill `speckit-tasks` a
+  adiciona onde ela falta.
+- **Orientação.** O `AGENTS.md` da raiz diz que o arquivo é aninhado, então um agent que só carrega o
+  arquivo da raiz precisa abri-lo antes.
+- **Lint.** Plugins GritQL do Biome em `biome-plugins/` fazem o lint falhar nos achados que viviam
+  voltando, como `disabled={isPending}` em um `Button` ou `error.message` no JSX
+  ([#1323](https://github.com/AlexTo/discava/pull/1323)). Cada um tem uma fixture que passa e uma que
+  falha, e os arquivos que quebravam uma regra antes de o plugin dela chegar ficam listados no
+  `biome.json` até serem corrigidos.
+- **PR checks e e2e.** Toda rota de portal precisa de um passo no cenário de largura de celular, e
+  nenhuma ação pode deixar o foco no `<body>`. Veja [PR checks](../pr-checks/#as-regras-de-ui-no-ci).
 
 <Aside type="tip">
 O `AGENTS.md` do Discava cresceu uma linha de cada vez, sempre que um review pegou o mesmo erro duas vezes.

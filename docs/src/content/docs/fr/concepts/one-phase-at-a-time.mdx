@@ -22,7 +22,7 @@ i2: "issue 2\nphase suivante" {shape: page}
 p2: PR 2
 i3: "issue 3\ndernière phase" {shape: page}
 p3: PR 3
-done: rien ne s'ouvre
+done: "issue parente fermée,\nou ses tâches (human) listées"
 
 spec -> i1: merge
 i1 -> p1
@@ -75,7 +75,7 @@ Tout autre merge est ignoré, même un qui modifie `specs/`. Les PR de l'agent l
 
 | Situation | Ce qui se passe |
 | --- | --- |
-| Toutes les tâches d'agent sont cochées | Rien ne s'ouvre. La fonctionnalité est terminée. Les éventuelles tâches **(human)** restent pour le relecteur |
+| Toutes les tâches d'agent sont cochées | Rien ne s'ouvre. La fonctionnalité est terminée : Agent Issues ferme son issue parente ou, tant que des tâches **(human)** ne sont pas cochées, les liste dessus et la ferme une fois qu'elles le sont et que le workflow est lancé à la main |
 | La PR mergée n'a pas coché toutes ses tâches | L'issue suivante pour ce groupe existe déjà, donc aucun doublon ne s'ouvre. La PR mergée reçoit un commentaire qui liste les ID des tâches non cochées |
 | `tasks.md` n'est pas au format attendu | L'exécution échoue au lieu de donner à l'agent les mauvaises tâches. Le check de PR Tasks format l'arrête normalement plus tôt |
 | La PR de spec a été mergée sans `spec-ready` | Rien ne s'ouvre. Ajoutez le label à la PR mergée, et la chaîne démarre |

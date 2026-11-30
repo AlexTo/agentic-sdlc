@@ -54,8 +54,8 @@ The rules that make them safe to run in any order, on a shared stack:
 per topic (curriculum, student activity, media, analytics and so on): "a course has an instructor", "a student's activity count matches the students who used the
 item", "sibling order is unique", and more than forty others.
 
-A Playwright fixture (`packages/e2e/src/helpers/table-invariants.ts`) runs them **after every e2e
-test**. It records the violations that already existed before the test and fails only on new ones,
+A Playwright fixture (`packages/e2e/src/helpers/table-invariants.ts`, merged into the `test`
+every scenario takes from `test.ts`) runs them **after every e2e test**. It records the violations that already existed before the test and fails only on new ones,
 so old local data can't fail a run. The message names the invariant and the offending record. An
 agent that writes a counter wrongly finds out in the test that wrote it, not three features later.
 

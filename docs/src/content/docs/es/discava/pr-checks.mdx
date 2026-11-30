@@ -17,6 +17,7 @@ del agente.
 | `Tasks format` | `validate-tasks`, solo cuando cambió un `tasks.md` o su lector | Un `tasks.md` que el workflow Agent Issues leería mal (hueco 5) |
 | `UI Screenshots` | `ui-screenshots` | Un cambio de UI sin capturas nuevas (hueco 6) |
 | `Invariant coverage` | `invariant-coverage`, solo cuando cambió código que podría escribir en la tabla principal | Un nuevo escritor de un registro compartido sin cambios en las invariantes. Consulta [Stack local](../local-stack/#invariantes-después-de-cada-test) |
+| `Phone-width coverage` | `phone-width-coverage`, solo cuando cambiaron las rutas de un portal, el escenario de ancho de móvil o el check | Una ruta de portal sin paso en `phone-width.e2e.ts`, y sin motivo para ello en la lista de permitidos del check |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`, en shards | Flujos de usuario rotos, invariantes rotas, condiciones de carrera |
 | `E2E tests` | Reúne los doce shards en un único resultado | Da a la protección de ramas un nombre estable, sea cual sea el número de shards |
 | `E2E screenshots` | `screenshots-comment` | Lista las imágenes en el PR y en el resumen del job |
@@ -77,6 +78,28 @@ antes bloqueaba cada pull request de agente, y ahora se apoya en un límite de i
 [Quién puede comentar](../post-merge-verify/#quién-puede-comentar)), así que el comentario vuelve a
 publicarse.
 
+## Las reglas de UI en CI
+
+Dos checks someten cada pantalla a las reglas de UI de los portales (consulta
+[Constitución y guía](../constitution-and-guidance/#agentsmd)), además de los plugins de Biome que
+ejecuta `Checks (lint)`:
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325)). Lee el
+  `routeTree.gen.ts` generado de cada portal y falla cuando ningún `page.goto` de
+  `packages/e2e/src/scenarios/phone-width.e2e.ts` abre una ruta. Ese escenario carga los portales
+  a 375px y comprueba que nada tenga scroll horizontal. Una ruta que no puede tener un paso va a una
+  lista de permitidos junto al check, con el motivo y la issue que lo añadirá.
+- **Un guardián del foco en cada escenario** ([#1319](https://github.com/AlexTo/discava/pull/1319)).
+  Los escenarios toman `test` de `packages/e2e/src/helpers/test.ts`, que combina el fixture de
+  invariantes con un guardián del foco. Después de un clic o una pulsación de tecla sobre algo
+  enfocable, una vez que la página se ha estabilizado, el foco no debe estar en `<body>`, donde un
+  usuario de teclado o de lector de pantalla pierde su posición. Un caso conocido se exime con una
+  anotación que nombra su issue abierta y los botones que cubre, así que una pérdida nueva en el mismo
+  escenario sigue fallando.
+
+Los navegadores del e2e ahora incluyen Firefox, para un escenario de zoom de texto: solo Firefox
+puede fijar el tamaño de fuente por defecto que cambia el zoom real de solo texto.
+
 ## Mantenerlo rápido
 
 El tiempo de los checks es el tiempo de feedback del agente: cada minuto que tarda una ejecución se
@@ -134,9 +157,11 @@ empiece siquiera le costaría al agente un intento.
 - **Check for mutations**: `git diff --exit-code` después del build. Falla si el lint o un generador
   de sincronización cambiaron archivos que no estaban en el commit.
 - **Trivy**: el escaneo de vulnerabilidades y secretos. Consulta [Despliegue y seguridad](../deploy-and-security/).
-- **Playwright cache**: guarda Chromium con la clave que buscan las ejecuciones de los PR. Un PR solo
+- **Playwright cache**: guarda Chromium y Firefox con la clave que buscan las ejecuciones de los PR. Un PR solo
   puede restaurar cachés de su propia ref o de `main`. Por la misma razón, los pasos de lint, tests
   y build guardan la caché de Nx desde la que arranca la primera ejecución de cada PR.
-- **Deploy Docs** a GitHub Pages, solo si entretanto no ha llegado a `main` un commit más reciente.
+- **Deploy Docs** a GitHub Pages, solo si entretanto no ha llegado a `main` un commit más reciente. El
+  paso de build define `DOCS_SITE` y `DOCS_BASE_PATH` a partir del repositorio en el que se ejecuta,
+  así que la documentación de un fork se construye para la dirección de Pages del propio fork.
 
 Siguiente: [Stack local](../local-stack/).

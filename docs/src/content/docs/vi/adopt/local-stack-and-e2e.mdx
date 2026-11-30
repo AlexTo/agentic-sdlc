@@ -34,7 +34,9 @@ thật mà không cần thông tin đăng nhập cloud.
      - playwright.config.ts đọc `E2E_SHARD` để matrix CI có thể chia bộ test, khởi động `pnpm dev`, một worker, chỉ retry trong CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, lưu các ảnh mà job `e2e` của PR Checks upload
-       - table-invariants.ts một `test` Playwright kiểm tra invariant sau mỗi kịch bản
+       - test.ts `test` mà mọi kịch bản dùng, gộp hai fixture bên dưới
+       - table-invariants.ts kiểm tra invariant sau mỗi kịch bản
+       - focus-guard.ts làm thất bại một kịch bản khi một thao tác để focus lại trên `<body>`
    </FileTree>
 
    Mỗi kịch bản tự tạo người dùng và dữ liệu có tên duy nhất, và không kịch bản nào reset dữ liệu
@@ -52,10 +54,16 @@ thật mà không cần thông tin đăng nhập cloud.
    nó. Mục "Rules that span records" trong `packages/notes-table/README.md` hướng dẫn từng bước thêm
    một invariant.
 
-   Các kịch bản lấy `test` từ `table-invariants.ts` thay vì `@playwright/test`. Sau mỗi kịch bản, nó
-   làm thất bại kịch bản nếu bảng có một vi phạm mà trước đó chưa có. Chỉ vi phạm *mới* được tính,
-   nên dữ liệu local cũ không bao giờ làm thất bại một lần chạy, và `expect.poll` cho công việc nền
-   (stream handler, tính toán lại) thời gian để bắt kịp.
+   Các kịch bản lấy `test` từ `test.ts` thay vì `@playwright/test`. Sau mỗi kịch bản, nó làm thất
+   bại kịch bản nếu bảng có một vi phạm mà trước đó chưa có. Chỉ vi phạm *mới* được tính, nên dữ
+   liệu local cũ không bao giờ làm thất bại một lần chạy, và `expect.poll` cho công việc nền (stream
+   handler, tính toán lại) thời gian để bắt kịp.
+
+   Cũng `test` đó làm thất bại một kịch bản khi một cú click hay một lần nhấn phím để focus lại trên
+   `<body>` sau khi trang ổn định, như việc xóa mục đang được focus sẽ gây ra nếu trang không chuyển
+   focus đi tiếp. Người dùng bàn phím hay trình đọc màn hình mất vị trí của mình ở đó. Để cho qua một
+   trường hợp đã biết trong khi có một issue theo dõi nó, hãy gắn annotation
+   `{ type: 'known-focus-loss', description: '#<issue> <button names>' }` cho test.
 
 4. **Sinh bản đồ writer, và chép hook pre-push.** Chạy
    `pnpm nx run @your-scope/tooling-agent:entity-writers` và commit file `entity-writers.json` mà nó

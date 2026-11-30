@@ -32,12 +32,18 @@ workflow Agent Issues đọc được.
    | Mọi thứ chạy dưới `pnpm dev`, không cần tài khoản cloud | II. Everything Runs Locally | Nhờ đó CI của PR chạy được bộ e2e và cho agent phản hồi thật |
    | Agent triển khai trên nhánh và PR riêng, không bao giờ chạy local stack, và đánh dấu **(human)** cho task cần nó | Development Workflow | Agent không có Docker. CI chạy những gì agent không chạy được |
    | CI của PR là cổng kiểm soát. Agent không bao giờ merge, push lên `main`, sửa CI workflow hay làm yếu một test | Development Workflow | Thứ giữ agent trong làn của nó |
+   | Một thay đổi về những gì người dùng nhìn thấy phải đáp ứng file quy tắc UI | VI. Repository Conventions | Khi đó plan và task kiểm tra mọi màn hình bị thay đổi, không chỉ những màn hình mà review bắt được |
 
 2. **Đổi các đường dẫn package trong `tasks-template.md`.** Các task test của nó nêu tên package của
    repository này: `packages/notes-table/src/helpers/invariants/` và `@agentic-sdlc/e2e`. Trỏ chúng
    vào package của bạn. Giữ nguyên phần còn lại của template: các quy tắc định dạng dưới
    **Read by automation**, dấu **(human)**, các test bắt buộc, và ghi chú cấm sửa test có sẵn là
    những thứ mà workflow Agent Issues và check `Tasks format` dựa vào.
+
+   Bảng **UI Rules** của plan template, task quy tắc UI cho mỗi story trong tasks template, và cùng
+   quy tắc đó trong `.claude/skills/speckit-tasks/SKILL.md` trỏ vào `packages/notes-website/AGENTS.md`.
+   Trỏ chúng vào file quy tắc UI của bạn, và phát triển file đó từng quy tắc một, mỗi lần review bắt
+   được cùng một lỗi hai lần. Một dự án không có UI có thể bỏ cả ba.
 
 3. **Giữ dòng parent issue** trong `spec-template.md`:
 

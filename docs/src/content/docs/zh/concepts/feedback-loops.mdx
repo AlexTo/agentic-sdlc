@@ -18,6 +18,7 @@ direction: right
 
 pr: 开发智能体推送 {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: 评审智能体
 you: 人工评审
 
@@ -33,6 +34,8 @@ worker: "issue-to-PR worker\n（下一次轮询）"
 pr -> checks
 checks -> review: 全部结束
 checks -> actions.ci: 失败
+checks -> codecov: 覆盖率
+codecov -> actions.ci: 失败
 review -> actions.rv: 要求修改
 review -> you: 已批准
 actions.ci -> status: ci-fix-N
@@ -43,7 +46,7 @@ worker -> pr: 修改同一个 PR
 
 | | CI 循环 | 评审循环 |
 | --- | --- | --- |
-| 触发条件 | PR Checks workflow 以 `failure` 或 `timed_out` 结束 | PR 上一条由评审智能体撰写、以 `🔄 CHANGES REQUESTED` 结尾的评审 |
+| 触发条件 | PR Checks workflow 以 `failure` 或 `timed_out` 结束，或 Codecov 的检查失败 | PR 上一条由评审智能体撰写、以 `🔄 CHANGES REQUESTED` 结尾的评审 |
 | Workflow | Agent CI Status | Agent Review Status |
 | 计数标签 | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | 何时放弃 | `ci-fix-exhausted`，外加一条评论 | `review-fix-exhausted`，外加一条评论 |

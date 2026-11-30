@@ -20,6 +20,7 @@ direction: right
 
 pr: l'agente Developer fa push {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: agente Reviewer
 you: review umana
 
@@ -35,6 +36,8 @@ worker: "worker issue-to-PR\n(polling successivo)"
 pr -> checks
 checks -> review: tutti finiti
 checks -> actions.ci: falliti
+checks -> codecov: copertura
+codecov -> actions.ci: falliti
 review -> actions.rv: modifiche richieste
 review -> you: approvata
 actions.ci -> status: ci-fix-N
@@ -45,7 +48,7 @@ worker -> pr: rivede la stessa PR
 
 | | Loop della CI | Loop della review |
 | --- | --- | --- |
-| Attivato da | Il workflow PR Checks che termina con `failure` o `timed_out` | Una review sulla PR scritta dall'agente Reviewer, che termina con `🔄 CHANGES REQUESTED` |
+| Attivato da | Il workflow PR Checks che termina con `failure` o `timed_out`, o il check di Codecov che fallisce | Una review sulla PR scritta dall'agente Reviewer, che termina con `🔄 CHANGES REQUESTED` |
 | Workflow | Agent CI Status | Agent Review Status |
 | Label contatore | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | Quando si arrende | `ci-fix-exhausted`, più un commento | `review-fix-exhausted`, più un commento |

@@ -69,7 +69,7 @@ i check verdi e un'approvazione, e i commenti limitati ai collaboratori.
    | Branch protection su `main` | Una pull request, un'approvazione, approvazioni obsolete annullate, e sette check obbligatori: `Checks (lint)`, `Checks (test)`, `Checks (build)`, `Tasks format`, `Invariant coverage`, `E2E tests`, `UI Screenshots` |
    | Token dei workflow in sola lettura, e Actions non può aprire né approvare pull request | Un workflow che potesse aprire una pull request potrebbe anche approvarne una. Archive Specs fa push del branch che sposta una spec finita in `specs/_archive/` e avvisa con un link che apre la sua pull request, già compilata, perché tu la invii |
    | Interazioni limitate ai collaboratori, per sei mesi | Il fork di un repository pubblico è pubblico, e gli agenti leggono ogni commento su ciò su cui lavorano mentre hanno in mano un token che può fare push |
-   | GitHub Pages da Actions | Il job **Deploy Docs** della CI pubblica questo sito |
+   | GitHub Pages da Actions | Il job **Deploy Docs** della CI pubblica questo sito, compilato per l'indirizzo Pages del tuo fork |
    | La variabile di repository `AGENT_APP_LOGIN`, impostata al login del bot dell'app, `<app-name>[bot]` | GitHub non dà alle review di un'app alcuna association con il repository, quindi il collante rimanda indietro l'agente su un verdetto del Reviewer solo se viene da persone con accesso in scrittura o dall'app che questa nomina |
 
    La protezione lascia consentito l'aggiramento, così tu, come proprietario, puoi fare il merge di

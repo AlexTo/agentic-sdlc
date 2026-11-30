@@ -16,6 +16,7 @@ CI Status が修正の試行に変えるので、これはエージェントに�
 | `Tasks format` | `validate-tasks`。`tasks.md` かその読み取り側が変わったときだけ | Agent Issues ワークフローが読み違える `tasks.md` (ギャップ 5) |
 | `UI Screenshots` | `ui-screenshots` | 新しいスクリーンショットのない UI の変更 (ギャップ 6) |
 | `Invariant coverage` | `invariant-coverage`。コアテーブルに書き込みうるコードが変わったときだけ | invariant の変更を伴わない、共有レコードの新しい書き込み元。[ローカルスタック](../local-stack/#各テストの後の-invariant) を参照 |
+| `Phone-width coverage` | `phone-width-coverage`。ポータルのルート、phone-width シナリオ、またはこのチェック自体が変わったときだけ | `phone-width.e2e.ts` にステップがなく、チェックの許可リストにもその理由がないポータルのルート |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`、シャード分割 | 壊れたユーザーフロー、壊れた invariant、競合 |
 | `E2E tests` | 12 個のシャードを 1 つの結果にまとめる | シャード数にかかわらず、ブランチ保護に 1 つの安定した名前を与える |
 | `E2E screenshots` | `screenshots-comment` | 画像を PR 上とジョブのサマリーに列挙する |
@@ -74,6 +75,25 @@ GitHub は、権限にかかわらず、ロックされた会話への Actions �
 今はその代わりにインタラクション制限に頼っているので
 ([誰がコメントできるか](../post-merge-verify/#誰がコメントできるか)を参照)、コメントは再び投稿されます。
 
+## CI での UI ルール
+
+`Checks (lint)` が実行する Biome プラグインに加えて、2 つのチェックがすべての画面をポータルの UI ルール
+([constitution とガイダンス](../constitution-and-guidance/#agentsmd) を参照) に従わせます。
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325))。各ポータルの生成された
+  `routeTree.gen.ts` を読み、`packages/e2e/src/scenarios/phone-width.e2e.ts` のどの `page.goto` もそのルートを
+  開かない場合に失敗します。そのシナリオはポータルを 375px で読み込み、何も横にスクロールしないことを確認します。
+  ステップを持てないルートは、理由とそれを追加する予定の issue を添えて、チェックの隣にある許可リストに載せます。
+- **すべてのシナリオにフォーカスガード** ([#1319](https://github.com/AlexTo/discava/pull/1319))。
+  シナリオは `packages/e2e/src/helpers/test.ts` から `test` を取得し、これは invariant の fixture とフォーカスガードを
+  まとめたものです。フォーカス可能なものをクリックまたはキー操作した後、ページが落ち着いた時点で、フォーカスが
+  `<body>` にあってはいけません。そこではキーボードやスクリーンリーダーの利用者が自分の位置を見失います。
+  既知のケースは、その open な issue と対象のボタンを挙げた annotation で免除されるので、同じシナリオで新たに
+  フォーカスが失われれば、やはり失敗します。
+
+e2e のブラウザーには、文字だけのズームのシナリオのために Firefox も加わりました。実際の文字だけのズームが変える
+デフォルトのフォントサイズを設定できるのは Firefox だけです。
+
 ## 速さを保つ
 
 チェックの時間はエージェントのフィードバックの時間です。実行にかかる 1 分 1 分が、すべての修正ラウンドに
@@ -121,9 +141,11 @@ Dependabot が毎週その固定を最新に保ちます。`pnpm/setup` ステ�
 - **Check for mutations**: ビルドの後の `git diff --exit-code`。lint や sync generator がコミットされていない
   ファイルを変更した場合に失敗します。
 - **Trivy**: 脆弱性とシークレットのスキャン。[デプロイとセキュリティ](../deploy-and-security/) を参照してください。
-- **Playwright cache**: PR の実行が探すキーで Chromium を保存します。PR が復元できるのは、自分の ref か `main` の
+- **Playwright cache**: PR の実行が探すキーで Chromium と Firefox を保存します。PR が復元できるのは、自分の ref か `main` の
   キャッシュだけです。同じ理由で、lint、test、build のステップは、各 PR の最初の実行の起点となる Nx キャッシュを
   保存します。
-- **Deploy Docs**: GitHub Pages へ。その間に `main` に新しいコミットが入っていない場合だけです。
+- **Deploy Docs**: GitHub Pages へ。その間に `main` に新しいコミットが入っていない場合だけです。ビルドのステップは
+  実行されているリポジトリから `DOCS_SITE` と `DOCS_BASE_PATH` を設定するので、fork のドキュメントは fork 自身の
+  Pages のアドレスに合わせてビルドされます。
 
 次へ: [ローカルスタック](../local-stack/)。

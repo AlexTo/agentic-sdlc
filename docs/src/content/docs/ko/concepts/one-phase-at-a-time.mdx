@@ -21,7 +21,7 @@ i2: "issue 2\n다음 phase" {shape: page}
 p2: PR 2
 i3: "issue 3\n마지막 phase" {shape: page}
 p3: PR 3
-done: 아무것도 열리지 않음
+done: "상위 issue 닫힘,\n또는 (human) 작업 나열"
 
 spec -> i1: merge
 i1 -> p1
@@ -70,7 +70,7 @@ Agent Issues는 pull request가 `main`에 merge될 때 실행되며, 두 종류�
 
 | 상황 | 무슨 일이 일어나는가 |
 | --- | --- |
-| 모든 에이전트 작업이 체크됨 | 아무것도 열리지 않습니다. 기능이 완료된 것입니다. **(human)** 작업은 리뷰어에게 남겨집니다 |
+| 모든 에이전트 작업이 체크됨 | 아무것도 열리지 않습니다. 기능이 완료된 것입니다. Agent Issues가 상위 issue를 닫거나, 체크되지 않은 **(human)** 작업이 있으면 그 목록을 상위 issue에 남기고, 작업을 체크한 뒤 workflow를 직접 실행하면 닫습니다 |
 | merge된 PR이 자기 작업을 모두 체크하지 않음 | 해당 그룹의 다음 issue가 이미 있으므로 중복으로 열리지 않습니다. merge된 PR에 체크되지 않은 작업 ID를 나열한 댓글이 달립니다 |
 | `tasks.md`가 예상한 형식이 아님 | 에이전트에게 잘못된 작업을 넘기는 대신 실행이 실패합니다. 보통은 Tasks format PR 검사가 이보다 먼저 막습니다 |
 | spec PR이 `spec-ready` 없이 merge됨 | 아무것도 열리지 않습니다. merge된 PR에 label을 붙이면 시작됩니다 |

@@ -26,6 +26,7 @@ sidebar:
 | 에이전트가 수정했는데 새 head를 아무도 리뷰하지 않음 | 에이전트가 `openhands-review`를 다시 붙이지 않았습니다 | 수동으로 다시 붙입니다 |
 | push 거부: `refusing to allow a GitHub App to create or update workflow` | 앱에 **Workflows** write 권한이 없고, 브랜치가 `.github/workflows/`를 건드립니다 (흔히 `main`의 merge를 통해) | 앱 설정에서 권한을 주고, installation에서 새 권한을 수락합니다. 다음 폴링에서 다시 시도합니다. personal access token이라면 메시지에 그것이 나오며, 토큰에 `workflow` scope가 필요합니다 |
 | 모든 automation 실패: `The GitHub credential GITHUB_PERSONAL_ACCESS_TOKEN is unavailable` 또는 `401 Bad credentials` | secret이 없거나, 한 시간이 넘은 앱 토큰이 들어 있습니다 | `pnpm agent-canvas`로 Agent Canvas를 시작하고 계속 실행해 둡니다. 45분마다 토큰을 교체하고, 저장할 때마다 로그를 남깁니다. Agent Canvas를 서비스로 실행하고 있다면 `pnpm agent-canvas --once`를 실행하는 타이머를 확인합니다 |
+| 마지막 PR이 merge된 뒤에도 spec의 상위 issue가 열려 있음 | `tasks.md`의 (human) task가 체크되지 않았고, Agent Issues가 그것들을 상위 issue에 나열했습니다 | 그 task를 수행하고 체크한 뒤, spec 폴더로 Agent Issues를 직접 실행합니다 |
 | `ci-fix-exhausted` | 다섯 번의 수정으로 수렴하지 않았습니다 | 마지막 실패를 읽습니다. 보통 spec이나 plan이 모호합니다. 고치고, label을 제거하고, 다시 실행합니다 |
 
 ## 리뷰

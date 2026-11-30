@@ -33,8 +33,10 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    | `e2e` | `matrix.shard`의 샤드 수를 여러분의 suite에 맞게. 샤드 하나는 첫 테스트 전까지 약 2분이 걸리므로, 각 샤드의 테스트가 그 정도 걸리게 되면 샤드를 더 추가하지 마세요 |
    | `e2e-screenshots` | [8단계](../local-stack-and-e2e/)를 마치면 바꿀 것 없음 |
 
-   `docs/`에서 문서 사이트를 게시하지 않는다면, `ci.yml`에서 `deploy_docs` job과 그 `pages: write` 권한을
-   삭제하세요.
+   `docs/`에서 문서 사이트를 게시하지 않는다면, `ci.yml`에서 `deploy_docs` job, 그 `pages: write` 권한,
+   `Set the docs site address` step을 삭제하세요. 게시한다면, 그 step이 여러분 저장소의 GitHub Pages
+   주소에 맞게 사이트를 build합니다. 사용자 지정 도메인을 쓴다면 저장소 변수 `DOCS_SITE`와
+   `DOCS_BASE_PATH`를 설정하세요.
 
 3. **에이전트를 빠르게 유지하는 것은 그대로 둡니다.** `ci.yml`의 `Check for mutations` step (build 후의
    `git diff --exit-code`)은 에이전트가 커밋하는 것을 잊은 생성 파일을 잡아냅니다. `playwright-cache` job은
@@ -67,7 +69,9 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 
 <Aside type="note">
 복사한 파일의 `codecov/codecov-action`에는 `CODECOV_TOKEN` secret이 필요합니다. Codecov를 쓰지 않는다면
-그 step을 제거하세요.
+그 step을 제거하세요. 쓴다면 그 step의 `exclude: .nx`를 유지하세요. uploader는 `.gitignore`를 무시하므로,
+이것이 없으면 Nx 캐시의 오래된 커버리지를 보냅니다. Codecov는 PR Checks가 통과한 뒤에 보고하므로,
+Agent CI Status는 Codecov 검사가 실패해도 에이전트를 돌려보냅니다.
 </Aside>
 
 다음: [7. 에이전트 workflow](../agent-workflows/).

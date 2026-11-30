@@ -41,7 +41,7 @@ folder: tìm thư mục spec
 valid: "tasks.md hợp lệ?" {shape: diamond}
 fail: làm thất bại lần chạy
 next: "nhóm tiếp theo còn\ntask agent?" {shape: diamond}
-done: xong
+done: "đóng parent,\nhoặc liệt kê các task (human) của nó"
 exists: "issue cho nhóm đó\nđã tồn tại?" {shape: diamond}
 stalled: comment trên PR
 open: mở issue {shape: page}
@@ -67,7 +67,8 @@ exists -> open: không
    chạy, thay vì giao cho agent sai task.
 4. **Nhóm các giai đoạn** (`tasks.ts`): mọi thứ đến và bao gồm giai đoạn `User Story` đầu tiên, rồi
    mỗi giai đoạn sau là một nhóm riêng.
-5. **Chọn nhóm tiếp theo**: nhóm đầu tiên có một task chưa đánh dấu không phải **(human)**.
+5. **Chọn nhóm tiếp theo**: nhóm đầu tiên có một task chưa đánh dấu không phải **(human)**. Khi
+   không còn nhóm nào, phần việc của agent trên spec đã xong: xem bước 9.
 6. **Kiểm tra issue đã tồn tại.** Nội dung mọi issue bắt đầu bằng một marker như
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`. Nếu một issue cho nhóm này đã
    tồn tại (mở hoặc đóng), script không mở thêm. Một marker chỉ được tính trong một issue do
@@ -81,7 +82,14 @@ exists -> open: không
 8. **Khóa nó, rồi gắn label** (`helpers/conversation-lock.ts`). Issue được khóa, nên chỉ người có
    quyền ghi mới comment được trên những gì agent Developer sẽ đọc, và chỉ khi đó mới nhận label
    `openhands`. Nếu việc khóa thất bại, label không bao giờ được thêm và lần chạy thất bại, nêu tên
-   issue cần khóa và gắn label thủ công.
+   issue cần khóa và gắn label thủ công. Issue cũng được liên kết với parent issue của spec như một
+   sub-issue, để parent cho thấy tiến độ của tính năng.
+9. **Hoàn tất parent issue** (`parent.ts`). Các PR của agent chỉ ghi `Refs #<parent>`, nên không có
+   gì khác sẽ đóng nó. Khi không còn nhóm nào có task agent, script đóng parent, hoặc, khi còn task
+   **(human)** chưa đánh dấu, comment ID của chúng lên đó một lần và để nó mở. Đánh dấu chúng rồi
+   chạy workflow thủ công cho thư mục spec sẽ đóng nó. Discava thêm bước này ngày 29 tháng 11
+   ([#1327](https://github.com/AlexTo/discava/pull/1327)), khi parent issue của các spec đã xong vẫn
+   bị để mở.
 
 ## Issue mà nó mở
 

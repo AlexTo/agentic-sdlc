@@ -50,7 +50,7 @@ constitution 原则 III：每个 AWS 服务都有一个本地替身，`pnpm dev`
 `packages/databases/core-table/src/helpers/invariants/` 包含针对整张表的检查，每个主题一个文件（课程体系、学生活动、媒体、分析等）："a course has an instructor"、"a student's activity count matches the students who used the
 item"、"sibling order is unique"，以及其他四十多条。
 
-一个 Playwright fixture（`packages/e2e/src/helpers/table-invariants.ts`）会在**每个 e2e 测试之后**运行
+一个 Playwright fixture（`packages/e2e/src/helpers/table-invariants.ts`，已合并进每个场景从 `test.ts` 获取的 `test`）会在**每个 e2e 测试之后**运行
 它们。它会记录测试之前就已存在的违反情况，只在出现新的违反时才失败，因此旧的本地数据不会让一次运行失败。
 消息会写明不变式和出问题的记录。一个把计数器写错的智能体，会在写入它的那个测试中发现问题，而不是在三个
 功能之后。

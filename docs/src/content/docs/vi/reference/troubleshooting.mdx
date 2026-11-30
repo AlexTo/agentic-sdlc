@@ -26,6 +26,7 @@ sidebar:
 | Agent sửa lại, rồi không có gì review head mới | Agent không gắn lại `openhands-review` | Gắn lại thủ công |
 | Push bị từ chối: `refusing to allow a GitHub App to create or update workflow` | App thiếu quyền ghi **Workflows**, và nhánh chạm vào `.github/workflows/` (thường qua một lần merge `main`) | Cấp quyền đó trong thiết lập của app, và chấp nhận quyền mới trên installation. Lần poll kế sẽ thử lại. Với personal access token, thông báo nêu tên loại token đó, và token cần scope `workflow` |
 | Mọi automation đều thất bại: `The GitHub credential GITHUB_PERSONAL_ACCESS_TOKEN is unavailable`, hoặc `401 Bad credentials` | Secret bị thiếu, hoặc đang giữ một token của app đã quá một giờ | Khởi động Agent Canvas bằng `pnpm agent-canvas` và để nó chạy: nó thay token mỗi 45 phút, và log mỗi token nó lưu. Đang chạy Agent Canvas như một service? Kiểm tra timer chạy `pnpm agent-canvas --once` |
+| Parent issue của một spec vẫn mở sau khi PR cuối cùng của nó đã merge | Các task (human) trong `tasks.md` của nó chưa được đánh dấu; Agent Issues đã liệt kê chúng trên parent | Làm và đánh dấu chúng, rồi chạy Agent Issues thủ công với thư mục spec |
 | `ci-fix-exhausted` | Năm lượt fix-up không hội tụ | Đọc lần thất bại cuối. Thường là spec hoặc kế hoạch mơ hồ. Sửa nó, gỡ các label, chạy lại |
 
 ## Review

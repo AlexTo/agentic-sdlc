@@ -32,12 +32,18 @@ templates, written for the notes app. This step makes them yours.
    | Everything runs under `pnpm dev`, with no cloud account | II. Everything Runs Locally | PR CI can then run the e2e suite and give the agent real feedback |
    | Agents implement on their own branch and PR, never run the local stack, and mark tasks needing it **(human)** | Development Workflow | The agent has no Docker. CI runs what it can't |
    | PR CI is the gate. An agent never merges, pushes to `main`, edits CI workflows or weakens a test | Development Workflow | What keeps an agent inside its lane |
+   | A change to what a user sees meets the UI rules file | VI. Repository Conventions | Plans and tasks then check every changed screen, not only the ones review catches |
 
 2. **Change the package paths in `tasks-template.md`.** Its test tasks name this repository's
    packages: `packages/notes-table/src/helpers/invariants/` and `@agentic-sdlc/e2e`. Point them at
    yours. Keep the rest of the template as it is: the format rules under **Read by automation**,
    the **(human)** marker, the mandatory tests, and the note against editing existing tests are
    what the Agent Issues workflow and the `Tasks format` check rely on.
+
+   The plan template's **UI Rules** table, the tasks template's UI-rules task per story, and the
+   same rule in `.claude/skills/speckit-tasks/SKILL.md` point at `packages/notes-website/AGENTS.md`.
+   Point them at your UI's rules file, and grow that file one rule at a time, each time review
+   catches the same mistake twice. A project with no UI can drop all three.
 
 3. **Keep the parent issue line** in `spec-template.md`:
 

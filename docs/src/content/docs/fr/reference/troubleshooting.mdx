@@ -26,6 +26,7 @@ sidebar:
 | L'agent révise, puis rien ne relit le nouveau head | L'agent n'a pas remis `openhands-review` | Remettez-le à la main |
 | Push rejeté : `refusing to allow a GitHub App to create or update workflow` | L'app n'a pas la permission d'écriture **Workflows**, et la branche touche `.github/workflows/` (souvent via un merge de `main`) | Accordez-la dans les paramètres de l'app, et acceptez la nouvelle permission sur l'installation. Le passage suivant réessaie. Avec un personal access token, le message en nomme un, et le token a besoin du scope `workflow` |
 | Toutes les automatisations échouent : `The GitHub credential GITHUB_PERSONAL_ACCESS_TOKEN is unavailable`, ou `401 Bad credentials` | Le secret manque, ou contient un token d'app vieux de plus d'une heure | Démarrez Agent Canvas avec `pnpm agent-canvas` et laissez-le tourner : il remplace le token toutes les 45 minutes, et journalise chaque token qu'il stocke. Agent Canvas tourne comme un service ? Vérifiez le timer qui lance `pnpm agent-canvas --once` |
+| L'issue parente d'une spec reste ouverte après le merge de sa dernière PR | Des tâches (human) de son `tasks.md` ne sont pas cochées ; Agent Issues les a listées sur la parente | Faites-les et cochez-les, puis lancez Agent Issues à la main avec le dossier de spec |
 | `ci-fix-exhausted` | Cinq corrections n'ont pas abouti | Lisez le dernier échec. Le plus souvent, la spec ou le plan est ambigu. Corrigez-le, retirez les labels, relancez |
 
 ## Reviews

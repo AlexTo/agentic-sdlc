@@ -18,7 +18,8 @@ job, and a rule lives in exactly one of them.
 
 ## The constitution
 
-`.specify/memory/constitution.md`, version 1.2.1, ratified 7 November 2026. Eight principles, each
+`.specify/memory/constitution.md`, version 1.3.0, ratified 7 November 2026 and last amended 29
+November. Eight principles, each
 with a short rationale. The ones that matter most for agents:
 
 ### III. Everything runs locally
@@ -55,6 +56,17 @@ checked at **plan** time: retrofitting keys later means migrating data.
 > deprecated aliases or fallbacks for old data.
 
 Without this rule, agents add compatibility shims to every change, out of caution.
+
+### VI. Repository conventions
+
+Mostly the conventions `AGENTS.md` repeats. Version 1.3.0 added one that reaches into every plan:
+
+> A change to what a user sees meets the UI rules in `packages/websites/AGENTS.md`: the plan names
+> the shared components it uses, and each story that changes a portal or `packages/common/shadcn`
+> ends with a task to check its screens against that file.
+
+The same amendment dropped the rule that English docs changes are translated in the same PR:
+Discava's docs are now written in English only, and the other locales are not kept in step.
 
 ### The development workflow section
 
@@ -93,6 +105,23 @@ is a `PendingButton`, never `disabled={isPending}`: disabling the focused button
 fixes teach as `contracts/ui-rules.md`, and its last user story writes them into that file and
 removes anything said twice. The next agent to build a screen starts from them instead of
 repeating the audit's findings.
+
+Pages added after those audits still broke the rules, so on 29 November Discava made the file a
+gate at each stage rather than a document to remember:
+
+- **Plan.** The plan template has a UI Rules table: each rule the feature touches, and the shared
+  component that meets it ([#1321](https://github.com/AlexTo/discava/pull/1321)).
+- **Tasks.** Each story that changes a portal ends with a task to check every changed screen at
+  375px and 1440px, in every state, by keyboard alone. The `speckit-tasks` skill adds it where it
+  is missing.
+- **Guidance.** The root `AGENTS.md` says the file is nested, so an agent that only loads the root
+  file must open it first.
+- **Lint.** Biome GritQL plugins in `biome-plugins/` fail lint on the findings that kept coming
+  back, such as `disabled={isPending}` on a `Button` or `error.message` in JSX
+  ([#1323](https://github.com/AlexTo/discava/pull/1323)). Each has a pass and a fail fixture, and
+  files that broke a rule before its plugin landed are listed in `biome.json` until fixed.
+- **PR checks and e2e.** Every portal route needs a step in the phone-width scenario, and no
+  action may leave focus on `<body>`. See [PR checks](../pr-checks/#the-ui-rules-in-ci).
 
 <Aside type="tip">
 Discava's `AGENTS.md` grew one line at a time, each time a review caught the same mistake twice.

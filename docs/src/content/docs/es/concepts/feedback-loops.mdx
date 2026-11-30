@@ -19,6 +19,7 @@ direction: right
 
 pr: el agente Desarrollador hace push {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: agente Revisor
 you: revisión humana
 
@@ -34,6 +35,8 @@ worker: "worker de issue a PR\n(siguiente sondeo)"
 pr -> checks
 checks -> review: todos terminados
 checks -> actions.ci: fallido
+checks -> codecov: cobertura
+codecov -> actions.ci: fallido
 review -> actions.rv: cambios solicitados
 review -> you: aprobado
 actions.ci -> status: ci-fix-N
@@ -44,7 +47,7 @@ worker -> pr: revisar el mismo PR
 
 | | Bucle de CI | Bucle de revisión |
 | --- | --- | --- |
-| Lo dispara | El workflow PR Checks terminando con `failure` o `timed_out` | Una revisión en el PR escrita por el agente Revisor, que termina en `🔄 CHANGES REQUESTED` |
+| Lo dispara | El workflow PR Checks terminando con `failure` o `timed_out`, o el check de Codecov fallando | Una revisión en el PR escrita por el agente Revisor, que termina en `🔄 CHANGES REQUESTED` |
 | Workflow | Agent CI Status | Agent Review Status |
 | Labels de contador | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | Cuándo se rinde | `ci-fix-exhausted`, más un comentario | `review-fix-exhausted`, más un comentario |

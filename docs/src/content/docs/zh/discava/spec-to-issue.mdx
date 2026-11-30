@@ -39,7 +39,7 @@ folder: 找到 spec 文件夹
 valid: "tasks.md 有效？" {shape: diamond}
 fail: 让运行失败
 next: "还有剩余智能体\n任务的下一组？" {shape: diamond}
-done: 完成
+done: "关闭父 issue，\n或列出它的 (human) 任务"
 exists: "它的 issue\n已经存在？" {shape: diamond}
 stalled: 在 PR 上评论
 open: 打开 issue {shape: page}
@@ -64,7 +64,8 @@ exists -> open: 否
 3. **校验**（`validate.ts`）。未通过格式检查的 `tasks.md` 会让运行失败，而不是把错误的任务交给智能体。
 4. **对阶段分组**（`tasks.ts`）：直到并包括第一个 `User Story` 阶段的所有内容为一组，之后的每个阶段
    各自单独一组。
-5. **选出下一组**：第一个含有未勾选且不是 **(human)** 的任务的组。
+5. **选出下一组**：第一个含有未勾选且不是 **(human)** 的任务的组。如果没有这样的组，智能体在这份 spec 上
+   的工作就完成了：见第 9 步。
 6. **检查是否已有 issue。** 每个 issue 正文都以一个标记开头，例如
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`。如果该组的 issue 已经存在（无论
    打开还是关闭），脚本就不会再打开一个。标记只有在由 workflow 或具有写权限的人打开的 issue 中才算数，
@@ -76,7 +77,13 @@ exists -> open: 否
 7. **渲染并创建 issue**（`issue.ts`），不带标签。
 8. **先锁定，再加标签**（`helpers/conversation-lock.ts`）。issue 被锁定，所以只有具有写权限的人才能在
    开发智能体将要阅读的内容上评论，之后它才会得到 `openhands` 标签。如果锁定失败，标签永远不会被加上，
-   运行会失败，并指出需要手动锁定和加标签的 issue。
+   运行会失败，并指出需要手动锁定和加标签的 issue。这个 issue 还会作为子 issue 关联到 spec 的父 issue，
+   让父 issue 显示功能的进度。
+9. **收尾父 issue**（`parent.ts`）。智能体的 PR 只写 `Refs #<parent>`，所以没有别的东西会关闭它。一旦没有
+   任何组还剩智能体任务，脚本就关闭父 issue；如果还有未勾选的 **(human)** 任务，就在父 issue 上评论一次这些
+   任务的 ID，并让它保持打开。勾选它们，再针对这个 spec 文件夹手动运行 workflow，就会关闭它。Discava 在
+   11 月 29 日加上了这一步（[#1327](https://github.com/AlexTo/discava/pull/1327)），当时已完成 spec 的父 issue
+   一直没有关闭。
 
 ## 它打开的 issue
 

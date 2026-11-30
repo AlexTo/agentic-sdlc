@@ -33,8 +33,10 @@ et la **CI** sur `main`.
    | `e2e` | Le nombre de shards dans `matrix.shard`, selon votre suite. Un shard coûte environ deux minutes avant son premier test, donc arrêtez d'en ajouter une fois que les tests de chacun prennent à peu près ce temps |
    | `e2e-screenshots` | Rien, une fois l'[étape 8](../local-stack-and-e2e/) faite |
 
-   Dans `ci.yml`, supprimez le job `deploy_docs` et sa permission `pages: write` sauf si vous publiez
-   un site de documentation depuis `docs/`.
+   Dans `ci.yml`, supprimez le job `deploy_docs`, sa permission `pages: write` et l'étape `Set the docs
+   site address` sauf si vous publiez un site de documentation depuis `docs/`. Si vous en publiez un, cette
+   étape le construit pour l'adresse GitHub Pages de votre dépôt ; définissez les variables de dépôt
+   `DOCS_SITE` et `DOCS_BASE_PATH` pour un domaine personnalisé.
 
 3. **Gardez ce qui garde l'agent rapide.** L'étape `Check for mutations` de `ci.yml` (`git diff
    --exit-code` après le build) repère les fichiers générés que l'agent a oublié de committer. Le
@@ -67,7 +69,9 @@ This pull request changes UI source (…) but no e2e scenario gained a `screensh
 
 <Aside type="note">
 `codecov/codecov-action` dans les fichiers copiés a besoin d'un secret `CODECOV_TOKEN`. Retirez l'étape si
-vous n'utilisez pas Codecov.
+vous n'utilisez pas Codecov. Si vous l'utilisez, gardez son `exclude: .nx` : l'uploader ignore `.gitignore`, et
+enverrait sinon une couverture périmée depuis le cache Nx. Agent CI Status renvoie aussi l'agent au travail
+quand le check Codecov échoue, puisque Codecov rapporte après que PR Checks a réussi.
 </Aside>
 
 Suite : [7. Les workflows des agents](../agent-workflows/).

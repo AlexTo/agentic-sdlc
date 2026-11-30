@@ -57,7 +57,8 @@ compartido:
 un archivo por tema (curriculum, student activity, media, analytics, etc.): "un curso tiene un instructor", "el número de actividades de un estudiante coincide con los estudiantes que usaron el
 elemento", "el orden entre elementos hermanos es único", y más de cuarenta más.
 
-Un fixture de Playwright (`packages/e2e/src/helpers/table-invariants.ts`) las ejecuta **después de
+Un fixture de Playwright (`packages/e2e/src/helpers/table-invariants.ts`, combinado en el `test`
+que cada escenario toma de `test.ts`) las ejecuta **después de
 cada test e2e**. Registra las infracciones que ya existían antes del test y solo falla con las
 nuevas, para que los datos locales antiguos no puedan hacer fallar una ejecución. El mensaje nombra
 la invariante y el registro infractor. Un agente que escribe mal un contador se entera en el test

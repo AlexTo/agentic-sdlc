@@ -52,7 +52,8 @@ sidebar:
 학생 활동, 미디어, 분석 등) 들어 있습니다. "강좌에는 강사가 있다", "학생 활동 수는 그 항목을 사용한 학생 수와
 일치한다", "형제 항목의 순서는 고유하다", 그리고 그 밖에 마흔 개가 넘는 검사가 있습니다.
 
-Playwright fixture(`packages/e2e/src/helpers/table-invariants.ts`)가 **모든 e2e 테스트 후에** 이를 실행합니다.
+Playwright fixture(`packages/e2e/src/helpers/table-invariants.ts`, 모든 시나리오가 `test.ts`에서 가져오는
+`test`에 합쳐져 있음)가 **모든 e2e 테스트 후에** 이를 실행합니다.
 테스트 전에 이미 있던 위반은 기록해 두고 새 위반에만 실패하므로, 오래된 로컬 데이터 때문에 실행이 실패하지
 않습니다. 메시지에는 invariant와 문제가 된 레코드의 이름이 나옵니다. 카운터를 잘못 쓰는 에이전트는 세 기능 뒤가
 아니라, 그것을 쓴 테스트에서 바로 알게 됩니다.

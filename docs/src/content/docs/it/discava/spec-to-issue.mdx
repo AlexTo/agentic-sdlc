@@ -42,7 +42,7 @@ folder: trova la cartella della spec
 valid: "tasks.md valido?" {shape: diamond}
 fail: fai fallire l'esecuzione
 next: "gruppo successivo con\ntask degli agenti rimasti?" {shape: diamond}
-done: fine
+done: "chiudi la issue padre,\no elenca i suoi task (human)"
 exists: "esiste già\nuna issue?" {shape: diamond}
 stalled: commenta sulla PR
 open: apri la issue {shape: page}
@@ -70,6 +70,7 @@ exists -> open: no
 4. **Raggruppa le fasi** (`tasks.ts`): tutto fino alla prima fase `User Story` compresa, poi ogni
    fase successiva da sola.
 5. **Sceglie il gruppo successivo**: il primo con un task non spuntato che non sia **(human)**.
+   Quando non ce n'è nessuno, il lavoro dell'agente sulla spec è finito: vedi il passo 9.
 6. **Cerca una issue esistente.** Il corpo di ogni issue inizia con un marcatore come
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`. Se esiste già una issue per
    questo gruppo (aperta o chiusa), lo script non ne apre un'altra. Un marcatore conta solo in una
@@ -83,7 +84,15 @@ exists -> open: no
 8. **Le mette il lock, poi la label** (`helpers/conversation-lock.ts`). La issue riceve il lock,
    così solo le persone con accesso in scrittura possono commentare ciò che l'agente Developer
    leggerà, e solo allora riceve la label `openhands`. Se il lock fallisce, la label non viene mai
-   aggiunta e l'esecuzione fallisce, indicando la issue a cui mettere lock e label a mano.
+   aggiunta e l'esecuzione fallisce, indicando la issue a cui mettere lock e label a mano. La issue
+   viene anche collegata alla issue padre della spec come sub-issue, così la padre mostra i
+   progressi della funzionalità.
+9. **Conclude la issue padre** (`parent.ts`). Le PR dell'agente dicono solo `Refs #<parent>`, quindi
+   nient'altro la chiuderebbe. Quando nessun gruppo ha più task degli agenti, lo script chiude la
+   padre oppure, finché ci sono task **(human)** non spuntati, ne commenta gli ID su di essa una
+   volta sola e la lascia aperta. Spuntarli ed eseguire a mano il workflow per la cartella della spec
+   la chiude. Discava l'ha aggiunto il 29 novembre ([#1327](https://github.com/AlexTo/discava/pull/1327)),
+   quando le issue padre di spec finite erano rimaste aperte.
 
 ## La issue che apre
 

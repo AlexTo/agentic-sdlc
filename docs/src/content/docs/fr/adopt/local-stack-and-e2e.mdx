@@ -33,7 +33,9 @@ retour sans identifiants cloud.
      - playwright.config.ts lit `E2E_SHARD` pour que la matrice de la CI puisse découper la suite, démarre `pnpm dev`, un seul worker, des relances uniquement en CI
      - src/helpers/
        - screenshots.ts `screenshot(page, 'name')`, qui enregistre les images que téléverse le job `e2e` de PR Checks
-       - table-invariants.ts un `test` Playwright qui vérifie les invariants après chaque scénario
+       - test.ts le `test` que prend chaque scénario, qui fusionne les deux fixtures ci-dessous
+       - table-invariants.ts vérifie les invariants après chaque scénario
+       - focus-guard.ts fait échouer un scénario quand une action laisse le focus sur `<body>`
    </FileTree>
 
    Chaque scénario crée ses propres utilisateurs et des données aux noms uniques, et aucun ne réinitialise les données locales, donc ils
@@ -50,10 +52,16 @@ retour sans identifiants cloud.
    avec un test unitaire qui la casse. La section « Rules that span records » de `packages/notes-table/README.md`
    explique comment en ajouter une.
 
-   Les scénarios prennent `test` depuis `table-invariants.ts` au lieu de `@playwright/test`. Après chacun,
+   Les scénarios prennent `test` depuis `test.ts` au lieu de `@playwright/test`. Après chacun,
    il fait échouer le scénario si la table présente une violation qu'elle n'avait pas avant. Seules les *nouvelles*
    violations comptent, donc d'anciennes données locales ne font jamais échouer une exécution, et `expect.poll` laisse au travail
    en arrière-plan (handlers de streams, recalculs) le temps de rattraper son retard.
+
+   Le même `test` fait échouer un scénario quand un clic ou une frappe au clavier laisse le focus sur `<body>`
+   une fois la page stabilisée, comme le fait la suppression de l'élément qui a le focus si la page ne déplace
+   pas le focus ailleurs. Un utilisateur au clavier ou de lecteur d'écran y perd sa place. Pour laisser
+   passer un cas connu pendant qu'une issue le suit, annotez le test avec
+   `{ type: 'known-focus-loss', description: '#<issue> <button names>' }`.
 
 4. **Générez la carte des writers, et copiez le hook pre-push.** Lancez
    `pnpm nx run @your-scope/tooling-agent:entity-writers` et committez le `entity-writers.json` qu'il

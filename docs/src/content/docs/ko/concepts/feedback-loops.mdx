@@ -19,6 +19,7 @@ direction: right
 
 pr: 개발자 에이전트가 push {shape: page}
 checks: PR Checks
+codecov: Codecov check
 review: 리뷰어 에이전트
 you: 사람의 리뷰
 
@@ -34,6 +35,8 @@ worker: "issue-to-PR worker\n(다음 폴링)"
 pr -> checks
 checks -> review: 모두 완료
 checks -> actions.ci: 실패
+checks -> codecov: 커버리지
+codecov -> actions.ci: 실패
 review -> actions.rv: 변경 요청
 review -> you: 승인됨
 actions.ci -> status: ci-fix-N
@@ -44,7 +47,7 @@ worker -> pr: 같은 PR 수정
 
 | | CI 루프 | 리뷰 루프 |
 | --- | --- | --- |
-| 트리거 | PR Checks workflow가 `failure` 또는 `timed_out`으로 끝남 | 리뷰어 에이전트가 작성한, `🔄 CHANGES REQUESTED`로 끝나는 PR 리뷰 |
+| 트리거 | PR Checks workflow가 `failure` 또는 `timed_out`으로 끝남, 또는 Codecov 검사가 실패함 | 리뷰어 에이전트가 작성한, `🔄 CHANGES REQUESTED`로 끝나는 PR 리뷰 |
 | Workflow | Agent CI Status | Agent Review Status |
 | 카운터 label | `ci-fix-1` … `ci-fix-5` | `review-fix-1` … `review-fix-5` |
 | 포기할 때 | `ci-fix-exhausted`, 그리고 댓글 | `review-fix-exhausted`, 그리고 댓글 |

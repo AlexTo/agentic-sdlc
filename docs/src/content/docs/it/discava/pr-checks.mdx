@@ -17,6 +17,7 @@ feedback per l'agente.
 | `Tasks format` | `validate-tasks`, solo quando è cambiato un `tasks.md` o il suo lettore | Un `tasks.md` che il workflow Agent Issues leggerebbe male (lacuna 5) |
 | `UI Screenshots` | `ui-screenshots` | Una modifica alla UI senza nuovi screenshot (lacuna 6) |
 | `Invariant coverage` | `invariant-coverage`, solo quando è cambiato codice che potrebbe scrivere nella tabella principale | Un nuovo scrittore di un record condiviso senza modifiche agli invarianti. Vedi [Stack locale](../local-stack/#invarianti-dopo-ogni-test) |
+| `Phone-width coverage` | `phone-width-coverage`, solo quando sono cambiati le route di un portale, lo scenario a larghezza di telefono o il check | Una route di un portale senza un passo in `phone-width.e2e.ts`, e senza un motivo nella lista di eccezioni del check |
 | `E2E tests (1/12)` … `(12/12)` | `pnpm nx affected --target e2e`, in shard | Flussi utente rotti, invarianti violati, race condition |
 | `E2E tests` | Raccoglie i dodici shard in un unico risultato | Dà alla branch protection un nome stabile, qualunque sia il numero di shard |
 | `E2E screenshots` | `screenshots-comment` | Elenca le immagini sulla PR, e nel summary del job |
@@ -78,6 +79,28 @@ fallire. Discava metteva il lock a ogni pull request degli agenti, e ora si affi
 limite di interazione (vedi [Chi può commentare](../post-merge-verify/#chi-può-commentare)), quindi
 il commento viene di nuovo pubblicato.
 
+## Le regole UI in CI
+
+Due check tengono ogni schermata alle regole UI dei portali (vedi
+[Constitution e istruzioni](../constitution-and-guidance/#agentsmd)), oltre ai plugin di Biome che
+esegue `Checks (lint)`:
+
+- **Phone-width coverage** ([#1325](https://github.com/AlexTo/discava/pull/1325)). Legge il
+  `routeTree.gen.ts` generato di ogni portale e fallisce quando nessun `page.goto` in
+  `packages/e2e/src/scenarios/phone-width.e2e.ts` apre una route. Quello scenario carica i portali a
+  375px e verifica che niente scorra di lato. Una route che non può avere un passo va in una lista di
+  eccezioni accanto al check, con il motivo e la issue che lo aggiungerà.
+- **Un focus guard in ogni scenario** ([#1319](https://github.com/AlexTo/discava/pull/1319)). Gli
+  scenari prendono `test` da `packages/e2e/src/helpers/test.ts`, che unisce la fixture degli
+  invarianti con un focus guard. Dopo un clic o la pressione di un tasto su qualcosa che può avere il
+  focus, una volta che la pagina si è assestata, il focus non deve essere su `<body>`, dove un utente
+  da tastiera o con screen reader perde il segno. Un caso noto viene scusato da un'annotazione che
+  nomina la sua issue aperta e i pulsanti che copre, quindi una nuova perdita nello stesso scenario
+  fallisce comunque.
+
+I browser dell'e2e ora includono Firefox, per uno scenario di zoom del testo: solo Firefox può
+impostare la dimensione predefinita del font che cambia il vero zoom del solo testo.
+
 ## Mantenerli veloci
 
 Il tempo dei check è il tempo di feedback dell'agente: ogni minuto che impiega un'esecuzione si
@@ -134,10 +157,11 @@ costerebbe altrimenti un tentativo all'agente.
 - **Check for mutations**: `git diff --exit-code` dopo la build. Fallisce se il lint o un sync
   generator hanno modificato file che non sono stati committati.
 - **Trivy**: la scansione di vulnerabilità e secret. Vedi [Deploy e sicurezza](../deploy-and-security/).
-- **Playwright cache**: salva Chromium sotto la chiave che cercano le esecuzioni delle PR. Una PR può
+- **Playwright cache**: salva Chromium e Firefox sotto la chiave che cercano le esecuzioni delle PR. Una PR può
   ripristinare solo le cache del proprio ref o di `main`. Per lo stesso motivo, i passi di lint, test
   e build salvano la cache di Nx da cui parte la prima esecuzione di ogni PR.
 - **Deploy Docs** su GitHub Pages, solo se nel frattempo non è arrivato un commit più recente su
-  `main`.
+  `main`. Il passo di build imposta `DOCS_SITE` e `DOCS_BASE_PATH` dal repository in cui gira, così
+  la documentazione di un fork viene compilata per l'indirizzo Pages del fork stesso.
 
 Avanti: [Stack locale](../local-stack/).

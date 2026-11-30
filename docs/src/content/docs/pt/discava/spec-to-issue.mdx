@@ -41,7 +41,7 @@ folder: encontrar a pasta da spec
 valid: "tasks.md válido?" {shape: diamond}
 fail: reprovar a execução
 next: "próximo grupo com\ntarefas de agent?" {shape: diamond}
-done: pronto
+done: "fechar a issue pai,\nou listar suas tarefas (human)"
 exists: "já existe issue\npara ele?" {shape: diamond}
 stalled: comentar no PR
 open: abrir a issue {shape: page}
@@ -68,7 +68,8 @@ exists -> open: não
    de entregar as tarefas erradas ao agent.
 4. **Agrupar as fases** (`tasks.ts`): tudo até e incluindo a primeira fase `User Story`,
    depois cada fase seguinte sozinha.
-5. **Escolher o próximo grupo**: o primeiro com uma tarefa não marcada que não seja **(human)**.
+5. **Escolher o próximo grupo**: o primeiro com uma tarefa não marcada que não seja **(human)**. Quando
+   não há nenhum, o trabalho do agent na spec terminou: veja o passo 9.
 6. **Verificar se já existe uma issue.** Todo corpo de issue começa com um marcador como
    `<!-- agent-issue spec:20261116-013307-course-reviews group:3 -->`. Se uma issue para esse grupo
    já existe (aberta ou fechada), o script não abre outra. Um marcador só conta em uma
@@ -83,7 +84,14 @@ exists -> open: não
 8. **Trancar a issue e depois aplicar o label** (`helpers/conversation-lock.ts`). A issue é trancada, para que só pessoas
    com acesso de escrita possam comentar no que o agent Desenvolvedor vai ler, e só então recebe o
    label `openhands`. Se o trancamento falhar, o label nunca é adicionado e a execução falha, nomeando a
-   issue a trancar e a receber o label à mão.
+   issue a trancar e a receber o label à mão. A issue também é vinculada à issue pai da spec como
+   sub-issue, para que a pai mostre o progresso da feature.
+9. **Concluir a issue pai** (`parent.ts`). Os PRs do agent só dizem `Refs #<parent>`, então nada mais
+   a fecharia. Quando nenhum grupo tem mais tarefas de agent, o script fecha a pai ou, enquanto houver
+   tarefas **(human)** não marcadas, comenta os IDs delas nela uma única vez e a deixa aberta.
+   Marcá-las e rodar o workflow à mão para a pasta da spec a fecha. O Discava adicionou isso em 29 de
+   novembro ([#1327](https://github.com/AlexTo/discava/pull/1327)), quando issues pai de specs
+   concluídas tinham ficado abertas.
 
 ## A issue que ele abre
 

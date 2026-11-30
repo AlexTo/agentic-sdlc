@@ -18,7 +18,7 @@ Discava 的智能体在编写任何代码之前都会阅读三层文字说明。
 
 ## constitution
 
-`.specify/memory/constitution.md`，版本 1.2.1，于 2026 年 11 月 7 日批准。共八条原则，每条都附有简短
+`.specify/memory/constitution.md`，版本 1.3.0，于 2026 年 11 月 7 日批准，最近一次修订于 11 月 29 日。共八条原则，每条都附有简短
 的理由。对智能体最重要的几条：
 
 ### III. 一切都在本地运行
@@ -53,6 +53,16 @@ Discava 的智能体在编写任何代码之前都会阅读三层文字说明。
 
 没有这条规则，智能体出于谨慎会给每个变更都加上兼容层。
 
+### VI. 仓库约定
+
+大部分是 `AGENTS.md` 重复的那些约定。1.3.0 版新增了一条，影响到每份计划：
+
+> A change to what a user sees meets the UI rules in `packages/websites/AGENTS.md`: the plan names
+> the shared components it uses, and each story that changes a portal or `packages/common/shadcn`
+> ends with a task to check its screens against that file.
+
+同一次修订删除了英文文档的改动要在同一个 PR 中翻译的规则：Discava 的文档现在只用英文编写，其他语言版本不再同步更新。
+
 ### 开发工作流小节
 
 专门为智能体写的部分：
@@ -84,6 +94,14 @@ Discava 把细节移了下去，这样每次运行就不再阅读它并不涉及
 `<body>`”。Discava 为每个门户运行了一份审查并修复的 spec。每份 spec 的计划都会把它的修复所体现的规则起草为
 `contracts/ui-rules.md`，而它的最后一个用户故事会把这些规则写进那个文件，并删除重复的内容。下一个构建界面的
 智能体就从这些规则出发，而不必重复审查发现的问题。
+
+那些审查之后新增的页面仍然违反了规则，所以 11 月 29 日，Discava 把这个文件变成了每个阶段的关口，而不再是一份需要记住的文档：
+
+- **计划。** 计划模板有一张 UI Rules 表：功能涉及的每条规则，以及满足它的共享组件（[#1321](https://github.com/AlexTo/discava/pull/1321)）。
+- **任务。** 每个改动门户的用户故事最后都有一项任务：在 375px 和 1440px 下、在每种状态中、只用键盘检查每个改动过的界面。`speckit-tasks` skill 会在缺少这项任务的地方补上。
+- **指引。** 根目录的 `AGENTS.md` 说明这个文件是嵌套的，所以只加载根文件的智能体必须先打开它。
+- **Lint。** `biome-plugins/` 中的 Biome GritQL 插件会让 lint 在反复出现的问题上失败，例如 `Button` 上的 `disabled={isPending}`，或 JSX 中的 `error.message`（[#1323](https://github.com/AlexTo/discava/pull/1323)）。每个插件都有一个通过和一个失败的 fixture，在插件落地之前就已违反规则的文件会列在 `biome.json` 中，直到修复为止。
+- **PR 检查和 e2e。** 每个门户路由都需要在 phone-width 场景中有一个步骤，而且任何操作都不能把焦点留在 `<body>` 上。见 [PR 检查](../pr-checks/#ci-中的-ui-规则)。
 
 <Aside type="tip">
 Discava 的 `AGENTS.md` 是一行一行长出来的，每次都是因为评审第二次发现了同一个错误。这也是让你的
