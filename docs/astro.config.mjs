@@ -1,15 +1,23 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
 
 import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
 import astroD2 from 'astro-d2';
 
-const basePath = process.env.DOCS_BASE_PATH || '/agentic-sdlc';
+// Where the site is published. CI sets both from the repository it runs in
+// (the "Set the docs site address" step in .github/workflows/ci.yml), so a
+// fork's docs build for its own GitHub Pages address. Unset, as with
+// `astro dev`, they fall back to this repository's.
+const site = process.env.DOCS_SITE || 'https://alexto.github.io';
+const basePath = (process.env.DOCS_BASE_PATH ?? '/agentic-sdlc').replace(
+  /\/+$/,
+  '',
+);
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://alexto.github.io',
-  base: basePath,
+  site,
+  base: basePath || '/',
   outDir: './dist',
   // Redirect the root URL to the default locale so visitors land on localised content.
   redirects: {

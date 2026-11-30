@@ -45,8 +45,10 @@ is your feedback.
 - `packages/common/constructs`: CDK constructs for deploying the app.
 - `packages/e2e`: Playwright scenarios, one `src/scenarios/*.e2e.ts` per user
   flow. Each makes its own uniquely named data and takes `test` from
-  `src/helpers/table-invariants.ts`. Call `screenshot(page, 'name')`
-  (`src/helpers/screenshots.ts`) at each state a reviewer should see.
+  `src/helpers/test.ts`, which fails it if the notes table breaks an
+  invariant or an action leaves focus on `<body>`. Call
+  `screenshot(page, 'name')` (`src/helpers/screenshots.ts`) at each state a
+  reviewer should see.
 - `packages/tooling/agent`: the glue the workflows run; see its AGENTS.md.
 - `packages/tooling/local-dev`: starts the local stand-ins (DynamoDB local).
 - `docs`: the documentation site.

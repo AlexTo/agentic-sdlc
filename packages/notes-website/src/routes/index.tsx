@@ -9,7 +9,7 @@ import { Input } from '@agentic-sdlc/common-shadcn/components/ui/input';
 import { Textarea } from '@agentic-sdlc/common-shadcn/components/ui/textarea';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNotesApi } from '../hooks/useNotesApi';
 
 export const Route = createFileRoute('/')({
@@ -21,6 +21,10 @@ function NotesPage() {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  // Adding a note disables the focused button, and deleting one removes it,
+  // so both hand focus to the title, ready for the next note.
+  const titleInput = useRef<HTMLInputElement>(null);
+  const focusTitle = () => titleInput.current?.focus();
 
   const notes = useQuery(api.listNotes.queryOptions());
   const refresh = () =>
@@ -31,12 +35,18 @@ function NotesPage() {
       onSuccess: () => {
         setTitle('');
         setBody('');
+        focusTitle();
         refresh();
       },
     }),
   );
   const remove = useMutation(
-    api.deleteNote.mutationOptions({ onSuccess: refresh }),
+    api.deleteNote.mutationOptions({
+      onSuccess: async () => {
+        await refresh();
+        focusTitle();
+      },
+    }),
   );
 
   return (
@@ -51,6 +61,7 @@ function NotesPage() {
         }}
       >
         <Input
+          ref={titleInput}
           placeholder="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}

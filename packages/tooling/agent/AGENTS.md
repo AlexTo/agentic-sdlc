@@ -6,8 +6,12 @@ The glue the workflows in `.github/workflows/` run. Each piece is an Nx target
 (`project.json` lists them), and its rules are in its folder under `src/`:
 
 - `agent-issues`: `agent-issue` (opens the next implementation issue),
-  `validate-tasks`, `archive-specs`
-- `agent-ci`: `agent-ci-status`
+  `validate-tasks`, `archive-specs`. `agent-issue` also links each issue it
+  opens to the spec's parent issue as a sub-issue, and once no task is left
+  for the agent closes the parent, or lists its unticked (human) tasks on it
+  once (`parent.ts`); running Agent Issues by hand after ticking them closes it
+- `agent-ci`: `agent-ci-status`, answering a failed PR Checks run or a failed
+  Codecov check
 - `agent-review`: `agent-review-status`
 - `helpers/conversation-lock.ts` locks the issues Agent Issues and Post-merge
   Verify open, before the label that hands them to an agent goes on

@@ -15,8 +15,8 @@ const findViolations = async () =>
 const describe = ({ invariant, message, record }: InvariantViolation) =>
   `${invariant}: ${message} ${JSON.stringify(record)}`;
 
-// Scenarios take `test` from here rather than @playwright/test: after each
-// one, the notes table must still keep its invariants
+// Merged into the `test` of test.ts, which scenarios take: after each one,
+// the notes table must still keep its invariants
 // (packages/notes-table/README.md, "Rules that span records"). Only what the
 // scenario broke counts, so older local data can't fail a run. `expect.poll`
 // gives background work time to catch up.
