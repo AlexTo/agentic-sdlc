@@ -1,7 +1,7 @@
 # Notes App Constitution
 
 The rules every plan for this repository's example notes app must keep. Adapted from Discava's
-constitution (version 1.2.1): the principles that make agent-written code trustworthy are kept word
+constitution (version 1.3.0): the principles that make agent-written code trustworthy are kept word
 for word where they apply, and Discava's product-specific ones (AWS-only hosting, its media and
 search stack) are left out.
 
@@ -48,6 +48,7 @@ Rationale: compatibility code is dead weight here, and agents add it by default 
 - Biome (not ESLint or Prettier) formats and lints.
 - Code that isn't an entity or a package's setup goes in a `helpers/` folder, one file per entity or topic. No catch-all `utils.ts`.
 - A change to what a user sees takes screenshots in its e2e scenario with `screenshot()` (`packages/e2e/src/helpers/screenshots.ts`), which PR CI posts on the pull request (the `UI Screenshots` check enforces it).
+- A change to what a user sees meets the UI rules in [`packages/notes-website/AGENTS.md`](../../packages/notes-website/AGENTS.md): the plan names the shared components it uses, and each story that changes the website or `packages/common/shadcn` ends with a task to check its screens against that file.
 
 ## Development Workflow
 
@@ -62,4 +63,4 @@ Rationale: compatibility code is dead weight here, and agents add it by default 
 
 This constitution supersedes other practices where they conflict. Amend it by pull request, with the rationale in the description. Versioning is semantic: MAJOR for removing or redefining a principle, MINOR for adding a principle or materially widening one, PATCH for clarifications. Reviewers MUST check that each PR complies.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-11-19
+**Version**: 1.1.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-11-30

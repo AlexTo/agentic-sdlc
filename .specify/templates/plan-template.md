@@ -42,6 +42,22 @@
 
 [Gates determined based on constitution file]
 
+## UI Rules
+
+<!--
+  Fill for a feature that changes the website or `packages/common/shadcn`;
+  otherwise write "No UI change". The rules are in `packages/notes-website/AGENTS.md`.
+-->
+
+List the rules from [packages/notes-website/AGENTS.md](../../packages/notes-website/AGENTS.md) this feature touches, and the shared component or approach that meets each:
+
+| Area | Rule it touches | Shared component to use |
+|------|-----------------|-------------------------|
+| [Lists] | [Removing an item moves focus to its neighbour or the form] | [ref on the neighbour, focus after the refetch] |
+| [Live status] | [A result the user waits for is announced] | [an always-mounted `role="status"` region, `Alert`] |
+| [Failed loads] | [Says what went wrong and offers "Try again"] | [`Alert` with a retry `Button`] |
+| [Layout] | [No sideways scroll at 375px; long titles wrap] | [`break-words`, `min-w-0`] |
+
 ## Project Structure
 
 ### Documentation (this feature)

@@ -39,7 +39,9 @@ is your feedback.
 - `packages/notes-api`: the tRPC procedures (`src/procedures/`), their zod
   schemas (`src/schema/`) and middleware. It may import `notes-table`.
 - `packages/notes-website`: the React website. Routes are in `src/routes/`.
-  It talks to the API only through the generated tRPC client.
+  It talks to the API only through the generated tRPC client. A change to
+  what a user sees, there or in `packages/common/shadcn`, meets the UI rules
+  in its AGENTS.md; open that file first.
 - `packages/common/shadcn`: shared UI components. UI goes here when two
   places use it.
 - `packages/common/constructs`: CDK constructs for deploying the app.
